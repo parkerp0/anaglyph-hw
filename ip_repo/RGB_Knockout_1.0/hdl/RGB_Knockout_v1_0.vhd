@@ -139,20 +139,23 @@ architecture arch_imp of RGB_Knockout_v1_0 is
 	
 	-- color component masks which are determined by axi reg_0 values
 	signal s_mode_sel : std_logic_vector(0 downto 0);
-	signal s_R_or_B : std_logic_vector(7 downto 0);
 
-  signal s_G         : std_logic_vector(7 downto 0);
-  signal m_tvalid    : std_logic;
-  signal m_tdata     : std_logic_vector(15 downto 0);
-  signal m_tlast     : std_logic;
-  signal m_tstrb     : std_logic_vector((C_M00_AXIS_TDATA_WIDTH/8)-1 downto 0);
+    -- stores green component
+    signal s_G         : std_logic_vector(7 downto 0);
+    
+    -- passthrough data
+    signal axis_valid    : std_logic;
+    signal axis_last     : std_logic;
+    signal axis_strb     : std_logic_vector((C_M00_AXIS_TDATA_WIDTH/8)-1 downto 0);
 
-  signal s_selected      : std_logic_vector(7 downto 0);
-  signal s_combined      : std_logic_vector(15 downto 0);
+    -- used for mode selection and final output
+    signal s_selected      : std_logic_vector(7 downto 0);
+    signal s_combined      : std_logic_vector(15 downto 0);
 
-  signal rgb_r           : std_logic_vector(7 downto 0);
-  signal rgb_g           : std_logic_vector(7 downto 0);
-  signal rgb_b           : std_logic_vector(7 downto 0);
+    -- used to grab color components
+    signal rgb_r           : std_logic_vector(7 downto 0);
+    signal rgb_g           : std_logic_vector(7 downto 0);
+    signal rgb_b           : std_logic_vector(7 downto 0);
 
 begin
 
@@ -278,6 +281,6 @@ m00_axis_tstrb  <= axis_strb;
 -- Input ready (passthrough)
 s00_axis_tready <= m00_axis_tready;
 
-	-- User logic ends
+-- User logic ends
 
 end arch_imp;
