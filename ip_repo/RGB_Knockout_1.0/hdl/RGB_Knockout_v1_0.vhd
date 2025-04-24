@@ -141,6 +141,19 @@ architecture arch_imp of RGB_Knockout_v1_0 is
 	signal s_mode_sel : std_logic_vector(0 downto 0);
 	signal s_R_or_B : std_logic_vector(7 downto 0);
 
+  signal s_G         : std_logic_vector(7 downto 0);
+  signal m_tvalid    : std_logic;
+  signal m_tdata     : std_logic_vector(15 downto 0);
+  signal m_tlast     : std_logic;
+  signal m_tstrb     : std_logic_vector((C_M00_AXIS_TDATA_WIDTH/8)-1 downto 0);
+
+  signal s_selected      : std_logic_vector(7 downto 0);
+  signal s_combined      : std_logic_vector(15 downto 0);
+
+  signal rgb_r           : std_logic_vector(7 downto 0);
+  signal rgb_g           : std_logic_vector(7 downto 0);
+  signal rgb_b           : std_logic_vector(7 downto 0);
+
 begin
 
 -- Instantiation of Axi Bus Interface S00_AXI
@@ -207,18 +220,63 @@ RGB_Knockout_v1_0_M00_AXIS_inst : RGB_Knockout_v1_0_M00_AXIS
 	);
 
 	-- Add user logic here
-mode_control: process(s00_axis_aclk)
+
+-- parses incoming tdata and sets output stream signals
+stream_processing : process(s00_axis_aclk)
 begin
-    if( rising_edge(s00_axi_aclk) ) then
-        if( s_mode_sel = "0" ) then
-            s_R_or_B <= s00_axis_tdata(23 downto 16); -- select red component
+    if rising_edge(s00_axis_aclk) then
+        if s00_axis_aresetn = '0' then
+            axis_valid <= '0';
+            axis_last  <= '0';
+            axis_strb  <= (others => '0');
         else
-            s_R_or_B <= s00_axis_tdata(7 downto 0); -- select blue component
+            if s00_axis_tvalid = '1' and m00_axis_tready = '1' then
+                -- Extract RGB from input stream
+                rgb_r <= s00_axis_tdata(23 downto 16);
+                rgb_g <= s00_axis_tdata(15 downto 8);
+                rgb_b <= s00_axis_tdata(7 downto 0);
+
+                -- Store green
+                s_G <= s00_axis_tdata(15 downto 8);
+
+                -- Combine selected + green for output
+                s_combined <= s_selected & s_G;
+
+                -- Forward stream control
+                axis_valid <= '1';
+                axis_last  <= s00_axis_tlast;
+                axis_strb  <= (others => '1');
+            else
+                axis_valid <= '0';
+            end if;
         end if;
     end if;
-end process mode_control;
+end process;
 
+-- selects red or b based on mode select bit
+mode_control : process(s00_axis_aclk)
+begin
+    if rising_edge(s00_axis_aclk) then
+        if s00_axis_aresetn = '0' then
+            s_selected <= (others => '0');
+        elsif s00_axis_tvalid = '1' and m00_axis_tready = '1' then
+            if s_mode_sel = "0" then
+                s_selected <= rgb_r;
+            else
+                s_selected <= rgb_b;
+            end if;
+        end if;
+    end if;
+end process;
 
+-- Output stream connection
+m00_axis_tvalid <= axis_valid;
+m00_axis_tdata  <= s_combined;
+m00_axis_tlast  <= axis_last;
+m00_axis_tstrb  <= axis_strb;
+
+-- Input ready (passthrough)
+s00_axis_tready <= m00_axis_tready;
 
 	-- User logic ends
 
