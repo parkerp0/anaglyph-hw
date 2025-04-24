@@ -1,12 +1,14 @@
 {
    "ActiveEmotionalView":"Default View",
    "Default View_ScaleFactor":"1.0",
-   "Default View_TopLeft":"-392,-581",
+   "Default View_TopLeft":"-463,-738",
    "ExpandedHierarchyInLayout":"",
    "guistr":"# # String gsaved with Nlview 7.0r6  2020-01-29 bk=1.5227 VDI=41 GEI=36 GUI=JA:9.0 non-TLS
 #  -string -flagsOSRD
-levelinfo -pg 1 0 10
-pagesize -pg 1 -db -bbox -sgen 0 0 10 10
+preplace inst RGB_Knockout_0 -pg 1 -lvl 2 -x 400 -y -530 -defaultsOSRD
+preplace inst v_vid_in_axi4s_0 -pg 1 -lvl 1 -x 130 -y -530 -defaultsOSRD
+levelinfo -pg 1 0 130 400 550
+pagesize -pg 1 -db -bbox -sgen 0 -670 550 280
 "
 }
 {

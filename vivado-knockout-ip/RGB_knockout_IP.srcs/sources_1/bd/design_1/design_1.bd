@@ -2,11 +2,25 @@
   "design": {
     "design_info": {
       "boundary_crc": "0x0",
+      "device": "xc7z020clg484-1",
       "name": "design_1",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "Hierarchical",
       "tool_version": "2020.1"
     },
-    "design_tree": {}
+    "design_tree": {
+      "RGB_Knockout_0": "",
+      "v_vid_in_axi4s_0": ""
+    },
+    "components": {
+      "RGB_Knockout_0": {
+        "vlnv": "iastate.edu:user:RGB_Knockout:1.0",
+        "xci_name": "design_1_RGB_Knockout_0_0"
+      },
+      "v_vid_in_axi4s_0": {
+        "vlnv": "xilinx.com:ip:v_vid_in_axi4s:4.0",
+        "xci_name": "design_1_v_vid_in_axi4s_0_0"
+      }
+    }
   }
 }
