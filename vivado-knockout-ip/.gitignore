@@ -1,0 +1,69 @@
+# General
+*.log
+*.jou
+*.str
+*.tmp
+*.bak
+*.xml
+*.html
+*.json
+*.csv
+*.xls
+*.zip
+*.tar.gz
+
+# Vivado project files
+*.xpr
+*.xpr.lock
+*.xsd
+*.pb
+*.mif
+*.prm
+*.tcl.cache
+*.tcl.backup
+webtalk*
+
+# Vivado-generated folders
+.cache/
+.hw/
+.hwbench/
+.ip_user_files/
+.sim/
+.xgui/
+.ipcache/
+.rev/
+.srcs/
+.sdk/
+.bd/
+.run/
+
+# Vivado IP-specific
+component.xml
+vivado*journal
+vivado*log
+utils/
+project_*/        # optional: if you use generic project_1, project_2, etc.
+
+# Simulations
+*.wdb
+*.vcd
+*.vvp
+*.fst
+*.vlog
+*.log
+*.ucdb
+
+# Quartus/other synthesis tools (if applicable)
+db/
+incremental_db/
+output_files/
+simulation/
+.qsys_edit/
+
+# VS Code/IDE
+.vscode/
+*.code-workspace
+
+# OS-specific
+.DS_Store
+Thumbs.db
