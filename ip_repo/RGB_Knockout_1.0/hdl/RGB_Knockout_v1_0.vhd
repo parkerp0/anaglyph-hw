@@ -15,15 +15,15 @@ entity RGB_Knockout_v1_0 is
 		C_S00_AXI_ADDR_WIDTH	: integer	:= 4;
 
 		-- Parameters of Axi Slave Bus Interface S00_AXIS
-		C_S00_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_S00_AXIS_TDATA_WIDTH	: integer	:= 24;
 
 		-- Parameters of Axi Master Bus Interface M00_AXIS
-		C_M00_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_M00_AXIS_TDATA_WIDTH	: integer	:= 16;
 		C_M00_AXIS_START_COUNT	: integer	:= 32
 	);
 	port (
 		-- Users to add ports here
-
+        resetn : in std_logic; -- used to initialize signals
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -80,7 +80,7 @@ architecture arch_imp of RGB_Knockout_v1_0 is
 		C_S_AXI_ADDR_WIDTH	: integer	:= 4
 		);
 		port (
-		MASK_CTL : out std_logic_vector(2 downto 0);
+		MODE_CTL : out std_logic_vector(0 downto 0);
 		
 		S_AXI_ACLK	: in std_logic;
 		S_AXI_ARESETN	: in std_logic;
@@ -108,7 +108,7 @@ architecture arch_imp of RGB_Knockout_v1_0 is
 
 	component RGB_Knockout_v1_0_S00_AXIS is
 		generic (
-		C_S_AXIS_TDATA_WIDTH	: integer	:= 32
+		C_S_AXIS_TDATA_WIDTH	: integer	:= 24
 		);
 		port (
 		S_AXIS_ACLK	: in std_logic;
@@ -123,7 +123,7 @@ architecture arch_imp of RGB_Knockout_v1_0 is
 
 	component RGB_Knockout_v1_0_M00_AXIS is
 		generic (
-		C_M_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_M_AXIS_TDATA_WIDTH	: integer	:= 16;
 		C_M_START_COUNT	: integer	:= 32
 		);
 		port (
@@ -138,7 +138,8 @@ architecture arch_imp of RGB_Knockout_v1_0 is
 	end component RGB_Knockout_v1_0_M00_AXIS;
 	
 	-- color component masks which are determined by axi reg_0 values
-	signal R_mask, G_mask, B_mask : std_logic_vector(7 downto 0);
+	signal s_mode_sel : std_logic_vector(0 downto 0);
+	signal s_R_or_B : std_logic_vector(7 downto 0);
 
 begin
 
@@ -149,6 +150,8 @@ RGB_Knockout_v1_0_S00_AXI_inst : RGB_Knockout_v1_0_S00_AXI
 		C_S_AXI_ADDR_WIDTH	=> C_S00_AXI_ADDR_WIDTH
 	)
 	port map (
+	    MODE_CTL => s_mode_sel,
+	
 		S_AXI_ACLK	=> s00_axi_aclk,
 		S_AXI_ARESETN	=> s00_axi_aresetn,
 		S_AXI_AWADDR	=> s00_axi_awaddr,
@@ -204,6 +207,18 @@ RGB_Knockout_v1_0_M00_AXIS_inst : RGB_Knockout_v1_0_M00_AXIS
 	);
 
 	-- Add user logic here
+mode_control: process(s00_axis_aclk)
+begin
+    if( rising_edge(s00_axi_aclk) ) then
+        if( s_mode_sel = "0" ) then
+            s_R_or_B <= s00_axis_tdata(23 downto 16); -- select red component
+        else
+            s_R_or_B <= s00_axis_tdata(7 downto 0); -- select blue component
+        end if;
+    end if;
+end process mode_control;
+
+
 
 	-- User logic ends
 

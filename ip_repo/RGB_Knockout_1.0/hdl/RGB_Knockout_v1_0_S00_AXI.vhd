@@ -16,7 +16,7 @@ entity RGB_Knockout_v1_0_S00_AXI is
 	);
 	port (
 		-- Users to add ports here
-        MASK_CTL : out std_logic_vector(2 downto 0);
+        MODE_CTL : out std_logic_vector(0 downto 0);
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -385,7 +385,7 @@ begin
 
 
 	-- Add user logic here
-    MASK_CTL <= slv_reg0(2 downto 0);
+    MODE_CTL <= slv_reg0(0 downto 0);
 	-- User logic ends
 
 end arch_imp;
