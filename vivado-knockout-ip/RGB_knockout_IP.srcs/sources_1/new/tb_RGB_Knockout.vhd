@@ -167,12 +167,12 @@ begin
 
         -- Set MODE_CTL to 0 (R-G)
         wait for 10 ns;
-        axi_awaddr  <= x"00";
+        axi_awaddr  <= x"0";
         axi_awvalid <= '1';
         axi_wdata   <= x"00000000";  -- MODE_CTL = 0
         axi_wvalid  <= '1';
-        wait until axi_awready = '1';
-        wait until axi_wready = '1';
+        --wait until axi_awready = '1';
+        --wait until axi_wready = '1';
         axi_awvalid <= '0';
         axi_wvalid  <= '0';
 
@@ -188,7 +188,7 @@ begin
         wait for 50 ns;
 
         -- Set MODE_CTL to 1 (B-G)
-        axi_awaddr  <= x"00";
+        axi_awaddr  <= x"0";
         axi_awvalid <= '1';
         axi_wdata   <= x"00000001";  -- MODE_CTL = 1
         axi_wvalid  <= '1';

@@ -34,7 +34,7 @@ entity RGB_Knockout_v1_0_S00_AXIS is
 		S_AXIS_TVALID	: in std_logic
 	);
 end RGB_Knockout_v1_0_S00_AXIS;
-
+--
 architecture arch_imp of RGB_Knockout_v1_0_S00_AXIS is
 	-- function called clogb2 that returns an integer which has the 
 	-- value of the ceiling of the log base 2.

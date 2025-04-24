@@ -16,7 +16,7 @@ entity RGB_Knockout_v1_0_M00_AXIS is
 	);
 	port (
 		-- Users to add ports here
-
+        INPUT_STREAM : in std_logic_vector(16 downto 0);
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -228,7 +228,7 @@ begin
 	      if(M_AXIS_ARESETN = '0') then                                             
 	    	stream_data_out <= std_logic_vector(to_unsigned(sig_one,C_M_AXIS_TDATA_WIDTH));  
 	      elsif (tx_en = '1') then -- && M_AXIS_TSTRB(byte_index)                   
-	        stream_data_out <= std_logic_vector( to_unsigned(read_pointer,C_M_AXIS_TDATA_WIDTH) + to_unsigned(sig_one,C_M_AXIS_TDATA_WIDTH));
+	        stream_data_out <= INPUT_STREAM;
 	      end if;                                                                   
 	     end if;                                                                    
 	   end process;                                                                 

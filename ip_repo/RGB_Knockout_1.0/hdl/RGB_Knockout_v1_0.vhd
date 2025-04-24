@@ -72,7 +72,7 @@ entity RGB_Knockout_v1_0 is
 end RGB_Knockout_v1_0;
 
 architecture arch_imp of RGB_Knockout_v1_0 is
-
+---
 	-- component declaration
 	component RGB_Knockout_v1_0_S00_AXI is
 		generic (
@@ -127,6 +127,7 @@ architecture arch_imp of RGB_Knockout_v1_0 is
 		C_M_START_COUNT	: integer	:= 32
 		);
 		port (
+		INPUT_STREAM : in std_logic_vector(16 downto 0);
 		M_AXIS_ACLK	: in std_logic;
 		M_AXIS_ARESETN	: in std_logic;
 		M_AXIS_TVALID	: out std_logic;
@@ -213,6 +214,7 @@ RGB_Knockout_v1_0_M00_AXIS_inst : RGB_Knockout_v1_0_M00_AXIS
 		C_M_START_COUNT	=> C_M00_AXIS_START_COUNT
 	)
 	port map (
+	    INPUT_STREAM => s_combined,
 		M_AXIS_ACLK	=> m00_axis_aclk,
 		M_AXIS_ARESETN	=> m00_axis_aresetn,
 		M_AXIS_TVALID	=> m00_axis_tvalid,
