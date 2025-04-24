@@ -10,7 +10,7 @@ entity RGB_Knockout_v1_0_M00_AXIS is
 		-- Do not modify the parameters beyond this line
 
 		-- Width of S_AXIS address bus. The slave accepts the read and write addresses of width C_M_AXIS_TDATA_WIDTH.
-		C_M_AXIS_TDATA_WIDTH	: integer	:= 16;
+		C_M_AXIS_TDATA_WIDTH	: integer	:= 32;
 		-- Start count is the number of clock cycles the master will wait before initiating/issuing any transaction.
 		C_M_START_COUNT	: integer	:= 32
 	);
