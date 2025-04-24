@@ -1,1 +1,0 @@
--wto "2ebeb18afe214348b3c4ace07ed84de4" --incr --debug "typical" --relax --mt "2" -L "xil_defaultlib" -L "secureip" --snapshot "tb_RGB_Knockout_behav" "xil_defaultlib.tb_RGB_Knockout" -log "elaborate.log" 
