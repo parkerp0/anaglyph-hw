@@ -1,0 +1,7 @@
+# compile vhdl design source files
+vhdl xil_defaultlib  \
+"../../../../axis_combination_1.0/hdl/comb_component.vhd" \
+"../../../../axis_combination_1.0/hdl/tb_comb_component.vhd" \
+
+# Do not sort compile order
+nosort
