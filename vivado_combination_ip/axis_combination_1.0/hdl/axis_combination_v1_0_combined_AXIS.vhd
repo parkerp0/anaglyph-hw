@@ -29,7 +29,7 @@ entity axis_combination_v1_0_combined_AXIS is
 		-- TDATA is the primary payload that is used to provide the data that is passing across the interface from the master.
 		M_AXIS_TDATA	: out std_logic_vector(C_M_AXIS_TDATA_WIDTH-1 downto 0);
 		-- TSTRB is the byte qualifier that indicates whether the content of the associated byte of TDATA is processed as a data byte or a position byte.
-		M_AXIS_TSTRB	: out std_logic_vector((C_M_AXIS_TDATA_WIDTH/8)-1 downto 0);
+		M_AXIS_TUSER	: out std_logic_vector(0 downto 0);
 		-- TLAST indicates the boundary of a packet.
 		M_AXIS_TLAST	: out std_logic;
 		-- TREADY indicates that the slave can accept a transfer in the current cycle.

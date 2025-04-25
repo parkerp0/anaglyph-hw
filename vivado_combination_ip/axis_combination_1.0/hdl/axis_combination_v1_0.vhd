@@ -59,7 +59,7 @@ entity axis_combination_v1_0 is
 		red_axis_aresetn	: in std_logic;
 		red_axis_tready	: out std_logic;
 		red_axis_tdata	: in std_logic_vector(C_red_AXIS_TDATA_WIDTH-1 downto 0);
-		red_axis_tstrb	: in std_logic_vector((C_red_AXIS_TDATA_WIDTH/8)-1 downto 0);
+		red_axis_tuser	: in std_logic_vector(0 downto 0);
 		red_axis_tlast	: in std_logic;
 		red_axis_tvalid	: in std_logic;
 
@@ -68,7 +68,7 @@ entity axis_combination_v1_0 is
 		blue_axis_aresetn	: in std_logic;
 		blue_axis_tready	: out std_logic;
 		blue_axis_tdata	: in std_logic_vector(C_blue_AXIS_TDATA_WIDTH-1 downto 0);
-		blue_axis_tstrb	: in std_logic_vector((C_blue_AXIS_TDATA_WIDTH/8)-1 downto 0);
+		blue_axis_tuser	: in std_logic_vector(0 downto 0);
 		blue_axis_tlast	: in std_logic;
 		blue_axis_tvalid	: in std_logic;
 
@@ -77,7 +77,7 @@ entity axis_combination_v1_0 is
 		combined_axis_aresetn	: in std_logic;
 		combined_axis_tvalid	: out std_logic;
 		combined_axis_tdata	: out std_logic_vector(C_combined_AXIS_TDATA_WIDTH-1 downto 0);
-		combined_axis_tstrb	: out std_logic_vector((C_combined_AXIS_TDATA_WIDTH/8)-1 downto 0);
+		combined_axis_tuser	: out std_logic_vector(0 downto 0);
 		combined_axis_tlast	: out std_logic;
 		combined_axis_tready	: in std_logic
 	);
@@ -154,7 +154,7 @@ architecture arch_imp of axis_combination_v1_0 is
 		S_AXIS_ARESETN	: in std_logic;
 		S_AXIS_TREADY	: out std_logic;
 		S_AXIS_TDATA	: in std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
-		S_AXIS_TSTRB	: in std_logic_vector((C_S_AXIS_TDATA_WIDTH/8)-1 downto 0);
+		S_AXIS_TUSER	: in std_logic_vector(0 downto 0);
 		S_AXIS_TLAST	: in std_logic;
 		S_AXIS_TVALID	: in std_logic
 		);
@@ -171,7 +171,7 @@ architecture arch_imp of axis_combination_v1_0 is
 		S_AXIS_ARESETN	: in std_logic;
 		S_AXIS_TREADY	: out std_logic;
 		S_AXIS_TDATA	: in std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
-		S_AXIS_TSTRB	: in std_logic_vector((C_S_AXIS_TDATA_WIDTH/8)-1 downto 0);
+		S_AXIS_TUSER		: in std_logic_vector(0 downto 0);
 		S_AXIS_TLAST	: in std_logic;
 		S_AXIS_TVALID	: in std_logic
 		);
@@ -187,7 +187,7 @@ architecture arch_imp of axis_combination_v1_0 is
 		M_AXIS_ARESETN	: in std_logic;
 		M_AXIS_TVALID	: out std_logic;
 		M_AXIS_TDATA	: out std_logic_vector(C_M_AXIS_TDATA_WIDTH-1 downto 0);
-		M_AXIS_TSTRB	: out std_logic_vector((C_M_AXIS_TDATA_WIDTH/8)-1 downto 0);
+		M_AXIS_TUSER	: out std_logic_vector(0 downto 0);
 		M_AXIS_TLAST	: out std_logic;
 		M_AXIS_TREADY	: in std_logic
 		);
@@ -237,7 +237,7 @@ axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 		S_AXIS_ARESETN	=> red_axis_aresetn,
 		S_AXIS_TREADY	=> red_axis_tready,
 		S_AXIS_TDATA	=> red_axis_tdata,
-		S_AXIS_TSTRB	=> red_axis_tstrb,
+		S_AXIS_TUSER	=> red_axis_tuser,
 		S_AXIS_TLAST	=> red_axis_tlast,
 		S_AXIS_TVALID	=> red_axis_tvalid
 	);
@@ -254,7 +254,7 @@ axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 		S_AXIS_ARESETN	=> blue_axis_aresetn,
 		S_AXIS_TREADY	=> blue_axis_tready,
 		S_AXIS_TDATA	=> blue_axis_tdata,
-		S_AXIS_TSTRB	=> blue_axis_tstrb,
+		S_AXIS_TUSER		=> blue_axis_tuser,
 		S_AXIS_TLAST	=> blue_axis_tlast,
 		S_AXIS_TVALID	=> blue_axis_tvalid
 	);
@@ -270,7 +270,7 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 		M_AXIS_ARESETN	=> combined_axis_aresetn,
 		M_AXIS_TVALID	=> combined_axis_tvalid,
 		M_AXIS_TDATA	=> combined_axis_tdata,
-		M_AXIS_TSTRB	=> combined_axis_tstrb,
+		M_AXIS_TUSER	=> combined_axis_tuser,
 		M_AXIS_TLAST	=> combined_axis_tlast,
 		M_AXIS_TREADY	=> combined_axis_tready
 	);
