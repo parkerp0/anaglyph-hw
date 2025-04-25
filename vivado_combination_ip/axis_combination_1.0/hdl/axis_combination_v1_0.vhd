@@ -15,13 +15,13 @@ entity axis_combination_v1_0 is
 		C_control_AXI_ADDR_WIDTH	: integer	:= 4;
 
 		-- Parameters of Axi Slave Bus Interface red_AXIS
-		C_red_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_red_AXIS_TDATA_WIDTH	: integer	:= 16;
 
 		-- Parameters of Axi Slave Bus Interface blue_AXIS
-		C_blue_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_blue_AXIS_TDATA_WIDTH	: integer	:= 16;
 
 		-- Parameters of Axi Master Bus Interface combined_AXIS
-		C_combined_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_combined_AXIS_TDATA_WIDTH	: integer	:= 24;
 		C_combined_AXIS_START_COUNT	: integer	:= 32
 	);
 	port (
@@ -85,6 +85,10 @@ end axis_combination_v1_0;
 
 architecture arch_imp of axis_combination_v1_0 is
 
+    -- user signals
+    
+    signal 
+
 	-- component declaration
 	component axis_combination_v1_0_control_AXI is
 		generic (
@@ -121,6 +125,9 @@ architecture arch_imp of axis_combination_v1_0 is
 		C_S_AXIS_TDATA_WIDTH	: integer	:= 32
 		);
 		port (
+		pull_fifo: in std_logic;
+        red_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+        
 		S_AXIS_ACLK	: in std_logic;
 		S_AXIS_ARESETN	: in std_logic;
 		S_AXIS_TREADY	: out std_logic;
@@ -136,6 +143,8 @@ architecture arch_imp of axis_combination_v1_0 is
 		C_S_AXIS_TDATA_WIDTH	: integer	:= 32
 		);
 		port (
+        pull_fifo: in std_logic;
+        blue_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
 		S_AXIS_ACLK	: in std_logic;
 		S_AXIS_ARESETN	: in std_logic;
 		S_AXIS_TREADY	: out std_logic;

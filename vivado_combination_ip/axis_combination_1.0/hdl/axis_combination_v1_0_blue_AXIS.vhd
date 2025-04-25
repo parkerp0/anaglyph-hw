@@ -14,7 +14,8 @@ entity axis_combination_v1_0_blue_AXIS is
 	);
 	port (
 		-- Users to add ports here
-
+        pull_fifo: in std_logic;
+        blue_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 

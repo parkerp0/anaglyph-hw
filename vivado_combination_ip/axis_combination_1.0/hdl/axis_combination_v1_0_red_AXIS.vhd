@@ -5,7 +5,7 @@ use ieee.numeric_std.all;
 entity axis_combination_v1_0_red_AXIS is
 	generic (
 		-- Users to add parameters here
-
+        
 		-- User parameters ends
 		-- Do not modify the parameters beyond this line
 
@@ -14,7 +14,9 @@ entity axis_combination_v1_0_red_AXIS is
 	);
 	port (
 		-- Users to add ports here
-
+        pull_fifo: in std_logic;
+        red_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+        
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
