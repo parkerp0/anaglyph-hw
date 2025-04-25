@@ -86,8 +86,30 @@ end axis_combination_v1_0;
 architecture arch_imp of axis_combination_v1_0 is
 
     -- user signals
-    
-    signal 
+	signal red_input	:std_logic_vector(C_red_AXIS_TDATA_WIDTH-1 downto 0);
+	signal blue_input		:std_logic_vector(C_blue_AXIS_TDATA_WIDTH-1 downto 0);
+	signal run			:std_logic;
+	signal red_enable	:std_logic;
+	signal blue_enable	:std_logic;
+	signal comb_out		:std_logic_vector(C_combined_AXIS_TDATA_WIDTH-1 downto 0);
+
+
+    component comb_component is
+		generic(
+			c_width : integer   :=  8
+		);
+		port(
+			red_in      : in   std_logic_vector((2* c_width)-1 downto 0);
+			blue_in     : in   std_logic_vector((2* c_width)-1 downto 0);
+			comb_out    : out  std_logic_vector((3* c_width)-1 downto 0);
+	
+			red_enable  : in   std_logic;
+			blue_enable : in   std_logic;
+			run         : in   std_logic;
+			blue_ready  : in   std_logic;
+			red_ready   : in   std_logic
+		);
+	end component comb_component;
 
 	-- component declaration
 	component axis_combination_v1_0_control_AXI is
@@ -209,6 +231,8 @@ axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 		C_S_AXIS_TDATA_WIDTH	=> C_red_AXIS_TDATA_WIDTH
 	)
 	port map (
+		pull_fifo => '0',
+		red_component => open,
 		S_AXIS_ACLK	=> red_axis_aclk,
 		S_AXIS_ARESETN	=> red_axis_aresetn,
 		S_AXIS_TREADY	=> red_axis_tready,
@@ -224,6 +248,8 @@ axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 		C_S_AXIS_TDATA_WIDTH	=> C_blue_AXIS_TDATA_WIDTH
 	)
 	port map (
+		pull_fifo => '0',
+		blue_component => open,
 		S_AXIS_ACLK	=> blue_axis_aclk,
 		S_AXIS_ARESETN	=> blue_axis_aresetn,
 		S_AXIS_TREADY	=> blue_axis_tready,
@@ -250,7 +276,20 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 	);
 
 	-- Add user logic here
-
+    combiner: comb_component
+		generic map(
+			c_width => 8
+		)
+		port map(
+			red_in      => red_input,
+			blue_in     => blue_input,
+			comb_out    => comb_out,
+			red_enable  => red_enable,
+			blue_enable => blue_enable,
+			run         => run,
+			blue_ready  => '0',
+			red_ready   => '0'
+		);
 	-- User logic ends
 
 end arch_imp;
