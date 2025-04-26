@@ -14,6 +14,9 @@ entity axis_combination_v1_0 is
 		C_control_AXI_DATA_WIDTH	: integer	:= 32;
 		C_control_AXI_ADDR_WIDTH	: integer	:= 4;
 
+		C_red_AXIS_FIFO_DEPTH	:integer	:= 32;
+		C_blue_AXIS_FIFO_DEPTH	:integer	:= 32;
+
 		-- Parameters of Axi Slave Bus Interface red_AXIS
 		C_red_AXIS_TDATA_WIDTH	: integer	:= 16;
 
@@ -93,6 +96,18 @@ architecture arch_imp of axis_combination_v1_0 is
 	signal blue_enable	:std_logic;
 	signal comb_out		:std_logic_vector(C_combined_AXIS_TDATA_WIDTH-1 downto 0);
 
+	signal pull_fifo	:std_logic;
+	signal red_valid	:std_logic;
+	signal red_EOL   	:std_logic;
+	signal red_SOF		:std_logic;
+	signal blue_valid   :std_logic;
+	signal blue_EOL		:std_logic;
+	signal blue_SOF		:std_logic;
+
+	--registes to determine if each frame is correct or not 
+	signal red_ready	:std_logic;
+	signal blue_ready	:std_logic;
+
 
     component comb_component is
 		generic(
@@ -144,11 +159,15 @@ architecture arch_imp of axis_combination_v1_0 is
 
 	component axis_combination_v1_0_red_AXIS is
 		generic (
-		C_S_AXIS_TDATA_WIDTH	: integer	:= 32
+		C_S_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_S_AXIS_FIFO_DEPTH		: integer	:= 8
 		);
 		port (
 		pull_fifo: in std_logic;
-        red_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+		fifo_valid:	out std_logic;
+		red_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+		SOF:	out std_logic;
+		EOL:	out std_logic;
         
 		S_AXIS_ACLK	: in std_logic;
 		S_AXIS_ARESETN	: in std_logic;
@@ -162,11 +181,15 @@ architecture arch_imp of axis_combination_v1_0 is
 
 	component axis_combination_v1_0_blue_AXIS is
 		generic (
-		C_S_AXIS_TDATA_WIDTH	: integer	:= 32
+		C_S_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_S_AXIS_FIFO_DEPTH		: integer	:= 8
 		);
 		port (
         pull_fifo: in std_logic;
+		fifo_valid:	out std_logic;
         blue_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+		SOF:	out std_logic;
+		EOL:	out std_logic;	
 		S_AXIS_ACLK	: in std_logic;
 		S_AXIS_ARESETN	: in std_logic;
 		S_AXIS_TREADY	: out std_logic;
@@ -228,11 +251,15 @@ axis_combination_v1_0_control_AXI_inst : axis_combination_v1_0_control_AXI
 -- Instantiation of Axi Bus Interface red_AXIS
 axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 	generic map (
-		C_S_AXIS_TDATA_WIDTH	=> C_red_AXIS_TDATA_WIDTH
+		C_S_AXIS_TDATA_WIDTH	=> C_red_AXIS_TDATA_WIDTH,
+		C_S_AXIS_FIFO_DEPTH		=> C_red_AXIS_FIFO_DEPTH
 	)
 	port map (
-		pull_fifo => '0',
-		red_component => open,
+		pull_fifo => pull_fifo,
+		fifo_valid => red_valid,
+		red_component => red_input,
+		SOF => red_SOF,
+		EOL => red_EOL,
 		S_AXIS_ACLK	=> red_axis_aclk,
 		S_AXIS_ARESETN	=> red_axis_aresetn,
 		S_AXIS_TREADY	=> red_axis_tready,
@@ -245,11 +272,15 @@ axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 -- Instantiation of Axi Bus Interface blue_AXIS
 axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 	generic map (
-		C_S_AXIS_TDATA_WIDTH	=> C_blue_AXIS_TDATA_WIDTH
+		C_S_AXIS_TDATA_WIDTH	=> C_blue_AXIS_TDATA_WIDTH,
+		C_S_AXIS_FIFO_DEPTH		=> C_blue_AXIS_FIFO_DEPTH
 	)
 	port map (
-		pull_fifo => '0',
-		blue_component => open,
+		pull_fifo => pull_fifo,
+		fifo_valid => blue_valid,
+		blue_component => blue_input,
+		SOF	=> blue_SOF,
+		EOL => blue_EOL,
 		S_AXIS_ACLK	=> blue_axis_aclk,
 		S_AXIS_ARESETN	=> blue_axis_aresetn,
 		S_AXIS_TREADY	=> blue_axis_tready,
@@ -275,7 +306,6 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 		M_AXIS_TREADY	=> combined_axis_tready
 	);
 
-	-- Add user logic here
     combiner: comb_component
 		generic map(
 			c_width => 8
@@ -290,6 +320,23 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 			blue_ready  => '0',
 			red_ready   => '0'
 		);
-	-- User logic ends
+
+	readyUnit: process(blue_axis_aresetn, blue_axis_aclk)--once SOF reaches lock sync for everything
+	begin
+		red_ready<= red_ready;
+		blue_ready<= blue_ready;
+		if(blue_axis_aresetn = '0') then--no channel ready on reset
+			blue_ready <= '0';
+			red_ready <= '0';
+		elsif(rising_edge(blue_axis_aclk)) then
+			if(red_enable = '1' and red_SOF = '1' and red_valid = '1')then
+				red_ready <= '1';
+			end if;--imply latching with the top line
+			if(blue_enable = '1' and blue_SOF = '1' and blue_valid = '1')then
+				blue_ready <= '1';
+			end if;--imply latching with the top line
+		end if;
+	end process;
+	pull_fifo <= red_ready and blue_ready;--if both frames are locked start pulling from fifo
 
 end arch_imp;

@@ -572,7 +572,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>648a7ec4</spirit:value>
+            <spirit:value>69a286fa</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -588,7 +588,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>648a7ec4</spirit:value>
+            <spirit:value>69a286fa</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -602,7 +602,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>6a2b48d4</spirit:value>
+            <spirit:value>304dda66</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -624,6 +624,7 @@
         <spirit:name>xilinx_testbench</spirit:name>
         <spirit:displayName>Test Bench</spirit:displayName>
         <spirit:envIdentifier>:vivado.xilinx.com:simulation.testbench</spirit:envIdentifier>
+        <spirit:modelName>tb_comb_component</spirit:modelName>
         <spirit:fileSetRef>
           <spirit:localName>xilinx_testbench_view_fileset</spirit:localName>
         </spirit:fileSetRef>
@@ -1280,6 +1281,16 @@
         <spirit:description>AXI4Stream sink: Data Width</spirit:description>
         <spirit:value spirit:format="long" spirit:resolve="generated" spirit:id="MODELPARAM_VALUE.C_red_AXIS_TDATA_WIDTH" spirit:order="10" spirit:rangeType="long">16</spirit:value>
       </spirit:modelParameter>
+      <spirit:modelParameter spirit:dataType="integer">
+        <spirit:name>C_red_AXIS_FIFO_DEPTH</spirit:name>
+        <spirit:displayName>C Red Axis Fifo Depth</spirit:displayName>
+        <spirit:value spirit:format="long" spirit:resolve="generated" spirit:id="MODELPARAM_VALUE.C_red_AXIS_FIFO_DEPTH">8</spirit:value>
+      </spirit:modelParameter>
+      <spirit:modelParameter spirit:dataType="integer">
+        <spirit:name>C_blue_AXIS_FIFO_DEPTH</spirit:name>
+        <spirit:displayName>C Blue Axis Fifo Depth</spirit:displayName>
+        <spirit:value spirit:format="long" spirit:resolve="generated" spirit:id="MODELPARAM_VALUE.C_blue_AXIS_FIFO_DEPTH">8</spirit:value>
+      </spirit:modelParameter>
     </spirit:modelParameters>
   </spirit:model>
   <spirit:choices>
@@ -1334,7 +1345,7 @@
       <spirit:file>
         <spirit:name>hdl/axis_combination_v1_0.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_07db0832</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_528ee75b</spirit:userFileType>
       </spirit:file>
     </spirit:fileSet>
     <spirit:fileSet>
@@ -1369,7 +1380,7 @@
       <spirit:file>
         <spirit:name>xgui/axis_combination_v1_0.tcl</spirit:name>
         <spirit:fileType>tclSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_6a2b48d4</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_304dda66</spirit:userFileType>
         <spirit:userFileType>XGUI_VERSION_2</spirit:userFileType>
       </spirit:file>
     </spirit:fileSet>
@@ -1470,6 +1481,16 @@
       <spirit:name>Component_Name</spirit:name>
       <spirit:value spirit:resolve="user" spirit:id="PARAM_VALUE.Component_Name" spirit:order="1">axis_combination_v1_0</spirit:value>
     </spirit:parameter>
+    <spirit:parameter>
+      <spirit:name>C_red_AXIS_FIFO_DEPTH</spirit:name>
+      <spirit:displayName>C Red Axis Fifo Depth</spirit:displayName>
+      <spirit:value spirit:format="long" spirit:resolve="user" spirit:id="PARAM_VALUE.C_red_AXIS_FIFO_DEPTH">8</spirit:value>
+    </spirit:parameter>
+    <spirit:parameter>
+      <spirit:name>C_blue_AXIS_FIFO_DEPTH</spirit:name>
+      <spirit:displayName>C Blue Axis Fifo Depth</spirit:displayName>
+      <spirit:value spirit:format="long" spirit:resolve="user" spirit:id="PARAM_VALUE.C_blue_AXIS_FIFO_DEPTH">8</spirit:value>
+    </spirit:parameter>
   </spirit:parameters>
   <spirit:vendorExtensions>
     <xilinx:coreExtensions>
@@ -1480,8 +1501,8 @@
         <xilinx:taxonomy>AXI_Peripheral</xilinx:taxonomy>
       </xilinx:taxonomies>
       <xilinx:displayName>axis_combination_v1.0</xilinx:displayName>
-      <xilinx:coreRevision>6</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2025-04-25T20:48:18Z</xilinx:coreCreationDateTime>
+      <xilinx:coreRevision>7</xilinx:coreRevision>
+      <xilinx:coreCreationDateTime>2025-04-26T19:59:38Z</xilinx:coreCreationDateTime>
       <xilinx:tags>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@6b692106_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@2e799089_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
@@ -1539,16 +1560,29 @@
         <xilinx:tag xilinx:name="ui.data.coregen.dd@39ea62cf_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@32d4c14d_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@3339afff_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@4c0e2f57_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@1f3bf8eb_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@2664e047_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@2d50c75b_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@3852c867_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@117944cb_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@1831865d_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@326e90e0_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@1e258a7d_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@24a13d16_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@c74c2f2_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@2a685398_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@7895936_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
       </xilinx:tags>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2020.1</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="55d1bc7a"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="915dcae9"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="51e4932c"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="ca9dc08a"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="1b875624"/>
-      <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="9322e809"/>
-      <xilinx:checksum xilinx:scope="parameters" xilinx:value="237766bf"/>
+      <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="34c3c3b7"/>
+      <xilinx:checksum xilinx:scope="parameters" xilinx:value="c28caa32"/>
     </xilinx:packagingInfo>
   </spirit:vendorExtensions>
 </spirit:component>

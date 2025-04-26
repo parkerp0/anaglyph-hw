@@ -10,12 +10,16 @@ entity axis_combination_v1_0_blue_AXIS is
 		-- Do not modify the parameters beyond this line
 
 		-- AXI4Stream sink: Data Width
-		C_S_AXIS_TDATA_WIDTH	: integer	:= 16
+		C_S_AXIS_TDATA_WIDTH	: integer	:= 16;
+		C_S_AXIS_FIFO_DEPTH		: integer	:= 8
 	);
 	port (
 		-- Users to add ports here
         pull_fifo: in std_logic;
+		fifo_valid: out std_logic;
         blue_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+		SOF:	out std_logic;
+		EOL:	out std_logic;
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -37,7 +41,108 @@ entity axis_combination_v1_0_blue_AXIS is
 end axis_combination_v1_0_blue_AXIS;
 
 architecture arch_imp of axis_combination_v1_0_blue_AXIS is
+	type	fifo_t is array(C_S_AXIS_FIFO_DEPTH+1 downto 0) of std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+
+	function clogb2 (bit_depth : integer) return integer is                  
+	variable depth  : integer := bit_depth;                               
+	variable count  : integer := 1;                                       
+	begin                                                                   
+		for clogb2 in 1 to bit_depth loop  -- Works for up to 32 bit integers
+		if (bit_depth <= 2) then                                           
+		count := 1;                                                      
+		else                                                               
+		if(depth <= 1) then                                              
+			count := count;                                                
+			else                                                             
+			depth := depth / 2;                                            
+			count := count + 1;                                            
+			end if;                                                          
+		end if;                                                            
+	end loop;                                                             
+	return(count);        	                                              
+	end; 
+	--two additional bits of metadata
+	--store tlast for pushing down the pipeline
+	--store Tuser for sending down to the pipeline
+	signal fifo		: fifo_t;
+
+	signal fifo_full		: std_logic;
+	signal fifo_empty		: std_logic;
+
+	signal write_inc		: std_logic;
+	signal read_inc			: std_logic;
+
+	signal write_pointer 	: std_logic_vector(clogb2(C_S_AXIS_FIFO_DEPTH) downto 0);
+	signal read_pointer		: std_logic_vector(clogb2(C_S_AXIS_FIFO_DEPTH) downto 0);
+	
+	--if write and read are pointing at the same spot the fifo is either full or empty,
+	--if the write catches read it is full
+	--if read catches up to write then it is empty
+
+	--as this gets worse maybe a state machine would have made sense
+	--welp shit
 
 begin
+
+	registers:process(S_AXIS_ACLK, S_AXIS_ARESETN) 
+	begin
+		fifo <= fifo;--????
+		if S_AXIS_ARESETN = '0' then
+			for i in 0 to C_S_AXIS_FIFO_DEPTH loop
+				fifo(i) <= (others => '0');
+			end loop;
+		elsif rising_edge(S_AXIS_ACLK) then
+			if S_AXIS_TVALID = '1' and fifo_full = '0' then
+				fifo(to_integer(UNSIGNED(write_pointer))) <= S_AXIS_TUSER(0) & S_AXIS_TLAST & S_AXIS_TDATA;
+				write_inc <= '1';
+			end if;
+		end if;
+	end process;
+
+	pointers:process(S_AXIS_ACLK, S_AXIS_ARESETN)
+	begin
+		write_pointer <= write_pointer;
+		read_pointer  <= read_pointer;
+		if S_AXIS_ARESETN = '0' then
+			write_pointer <= (others => '0');
+			read_pointer <= (others => '0');
+		elsif rising_edge(S_AXIS_ACLK) then
+			if read_inc = '1' then
+				read_pointer <= std_logic_vector(unsigned(read_pointer) + 1);
+			end if;
+			if write_inc = '1' then
+				write_pointer <= std_logic_vector(unsigned(write_pointer) + 1);
+			end if;
+		end if;
+	end process;
+
+	signals:process(S_AXIS_ACLK,S_AXIS_ARESETN)
+	begin
+		fifo_full <= fifo_full;
+		fifo_empty <= fifo_empty;
+		if S_AXIS_ARESETN = '0' then
+			fifo_full <= '0';
+			fifo_empty <= '1';
+		elsif rising_edge(S_AXIS_ACLK) then
+			if write_pointer = read_pointer then
+				if read_inc = '1' then
+					fifo_empty <= '1';
+				elsif write_inc = '1' then
+					fifo_full <= '1';
+				end if;
+			else
+				fifo_full <= '0';
+				fifo_empty <= '1';
+			end if;
+		end if;
+	end process;
+
+	fifo_valid <= not fifo_empty;
+	blue_component <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_FIFO_DEPTH-1 downto 0);
+	EOL <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_FIFO_DEPTH);
+	SOF <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_FIFO_DEPTH+1);
+	read_inc <= pull_fifo;
+
+	S_AXIS_TREADY <= not fifo_full;
 
 end arch_imp;
