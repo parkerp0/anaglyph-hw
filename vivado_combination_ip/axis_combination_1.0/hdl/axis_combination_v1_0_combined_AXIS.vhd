@@ -12,11 +12,15 @@ entity axis_combination_v1_0_combined_AXIS is
 		-- Width of S_AXIS address bus. The slave accepts the read and write addresses of width C_M_AXIS_TDATA_WIDTH.
 		C_M_AXIS_TDATA_WIDTH	: integer	:= 24;
 		-- Start count is the number of clock cycles the master will wait before initiating/issuing any transaction.
-		C_M_FIFO_DEPTH	: integer	:= 32
+		C_M_AXIS_FIFO_DEPTH	: integer	:= 8
 	);
 	port (
 		-- Users to add ports here
-
+		pixel_data	: in std_logic_vector(C_M_AXIS_TDATA_WIDTH-1 downto 0);
+		SOF			: in std_logic;
+		EOL			: in std_logic;
+		valid		: in std_logic;
+		fifo_full	: out std_logic;
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -37,10 +41,9 @@ entity axis_combination_v1_0_combined_AXIS is
 	);
 end axis_combination_v1_0_combined_AXIS;
 
-architecture implementation of axis_combination_v1_0_combined_AXIS is
-	-- Total number of output data                                              
-	constant NUMBER_OF_OUTPUT_WORDS : integer := 8;                                   
+architecture implementation of axis_combination_v1_0_combined_AXIS is                     
 
+	type	fifo_t is array(C_M_AXIS_FIFO_DEPTH-1 downto 0) of std_logic_vector(C_M_AXIS_TDATA_WIDTH+1 downto 0);
 	 -- function called clogb2 that returns an integer which has the   
 	 -- value of the ceiling of the log base 2.                              
 	function clogb2 (bit_depth : integer) return integer is                  
@@ -62,54 +65,85 @@ architecture implementation of axis_combination_v1_0_combined_AXIS is
 	   return(count);        	                                              
 	 end;                                                                    
 
-	 -- WAIT_COUNT_BITS is the width of the wait counter.                       
-	 constant  WAIT_COUNT_BITS  : integer := clogb2(C_M_START_COUNT-1);               
-	                                                                                  
-	-- In this example, Depth of FIFO is determined by the greater of                 
-	-- the number of input words and output words.                                    
-	constant depth : integer := NUMBER_OF_OUTPUT_WORDS;                               
-	                                                                                  
-	-- bit_num gives the minimum number of bits needed to address 'depth' size of FIFO
-	constant bit_num : integer := clogb2(depth);                                      
-	                                                                                  
-	-- Define the states of state machine                                             
-	-- The control state machine oversees the writing of input streaming data to the FIFO,
-	-- and outputs the streaming data from the FIFO                                   
-	type state is ( IDLE,        -- This is the initial/idle state                    
-	                INIT_COUNTER,  -- This state initializes the counter, once        
-	                                -- the counter reaches C_M_START_COUNT count,     
-	                                -- the state machine changes state to SEND_STREAM  
-	                SEND_STREAM);  -- In this state the                               
-	                             -- stream data is output through M_AXIS_TDATA        
-	-- State variable                                                                 
-	signal  mst_exec_state : state;                                                   
-	-- Example design FIFO read pointer                                               
-	signal read_pointer : integer range 0 to depth-1;                               
+	 signal fifo		: fifo_t;
 
-	-- AXI Stream internal signals
-	--wait counter. The master waits for the user defined number of clock cycles before initiating a transfer.
-	signal count	: std_logic_vector(WAIT_COUNT_BITS-1 downto 0);
-	--streaming data valid
-	signal axis_tvalid	: std_logic;
-	--streaming data valid delayed by one clock cycle
-	signal axis_tvalid_delay	: std_logic;
-	--Last of the streaming data 
-	signal axis_tlast	: std_logic;
-	--Last of the streaming data delayed by one clock cycle
-	signal axis_tlast_delay	: std_logic;
-	--FIFO implementation signals
-	signal stream_data_out	: std_logic_vector(C_M_AXIS_TDATA_WIDTH-1 downto 0);
-	signal tx_en	: std_logic;
-	--The master has issued all the streaming data stored in FIFO
-	signal tx_done	: std_logic;
-
+	 signal s_fifo_full		: std_logic;
+	 signal fifo_empty		: std_logic;
+ 
+	 signal write_inc		: std_logic;
+	 signal read_inc		: std_logic;
+ 
+	 signal write_pointer 	: std_logic_vector(clogb2(C_M_AXIS_FIFO_DEPTH)-2 downto 0);
+	 signal read_pointer	: std_logic_vector(clogb2(C_M_AXIS_FIFO_DEPTH)-2 downto 0);
 
 begin
-	-- I/O Connections assignments
-                                             
 
-	-- Add user logic here
+	registers:process(M_AXIS_ACLK, M_AXIS_ARESETN) 
+	begin
+		fifo <= fifo;--????
+		write_inc <= write_inc;
+		if M_AXIS_ARESETN = '0' then
+			for i in 0 to C_M_AXIS_FIFO_DEPTH-1 loop
+				fifo(i) <= (others => '0');
+			end loop;
+			write_inc <= '0';
+		elsif falling_edge(M_AXIS_ACLK) then
+			if valid = '1' and s_fifo_full = '0' then
+				fifo(to_integer(UNSIGNED(write_pointer))) <= SOF & EOL & pixel_data;
+				write_inc <= '1';
+			else
+				write_inc <= '0';
+			end if;
+		end if;
+	end process;
 
-	-- User logic ends
+	pointers:process(M_AXIS_ACLK, M_AXIS_ARESETN)
+	begin
+		write_pointer <= write_pointer;
+		read_pointer  <= read_pointer;
+		if M_AXIS_ARESETN = '0' then
+			write_pointer <= (others => '0');
+			read_pointer <= (others => '0');
+		elsif rising_edge(M_AXIS_ACLK) then --inc on rising edge to sync with M_AXIS protocol 
+			if read_inc = '1' then
+				read_pointer <= std_logic_vector(unsigned(read_pointer) + 1);
+			end if;
+			if write_inc = '1' then
+				write_pointer <= std_logic_vector(unsigned(write_pointer) + 1);
+			end if;
+		end if;
+	end process;
+
+	signals:process(M_AXIS_ACLK,M_AXIS_ARESETN)
+	begin
+		s_fifo_full <= s_fifo_full;
+		fifo_empty <= fifo_empty;
+		if M_AXIS_ARESETN = '0' then
+			s_fifo_full <= '0';
+			fifo_empty <= '1';
+		elsif falling_edge(M_AXIS_ACLK) then
+			if write_pointer = read_pointer then
+				if read_inc = '1' then
+					fifo_empty <= '1';
+				elsif write_inc = '1' then
+					s_fifo_full <= '1';
+				end if;
+			else
+				s_fifo_full <= '0';
+				fifo_empty <= '0';
+			end if;
+		end if;
+	end process;
+
+	read_inc <= M_AXIS_TREADY and (not fifo_empty);
+
+	M_AXIS_TDATA <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_M_AXIS_TDATA_WIDTH-1 downto 0);
+	M_AXIS_TLAST <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_M_AXIS_TDATA_WIDTH);
+	M_AXIS_TUSER <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_M_AXIS_TDATA_WIDTH+1 downto C_M_AXIS_TDATA_WIDTH+1);
+	M_AXIS_TVALID <= not fifo_empty;--so long as there is data in the fifo, output data is valid
+	fifo_full <= s_fifo_full;
+
+
+
 
 end implementation;

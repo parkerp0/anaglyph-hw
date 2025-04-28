@@ -25,7 +25,7 @@ entity axis_combination_v1_0 is
 
 		-- Parameters of Axi Master Bus Interface combined_AXIS
 		C_combined_AXIS_TDATA_WIDTH	: integer	:= 24;
-		C_combined_AXIS_START_COUNT	: integer	:= 32
+		C_combined_AXIS_FIFO_DEPTH	: integer	:= 8
 	);
 	port (
 		-- Users to add ports here
@@ -104,7 +104,13 @@ architecture arch_imp of axis_combination_v1_0 is
 	signal blue_EOL		:std_logic;
 	signal blue_SOF		:std_logic;
 
-	--registes to determine if each frame is correct or not 
+	signal c_EOL		:std_logic;
+	signal c_SOF		:std_logic;
+	--backup asserts if output fifo is full
+	--stops pull_fifo and halts all data input until there is space in the output fifo for it
+	signal c_backup		:std_logic;
+
+	--registers to determine if each frame is correct or not 
 	signal red_ready	:std_logic;
 	signal blue_ready	:std_logic;
 
@@ -159,7 +165,7 @@ architecture arch_imp of axis_combination_v1_0 is
 
 	component axis_combination_v1_0_red_AXIS is
 		generic (
-		C_S_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_S_AXIS_TDATA_WIDTH	: integer	:= 16;
 		C_S_AXIS_FIFO_DEPTH		: integer	:= 8
 		);
 		port (
@@ -181,7 +187,7 @@ architecture arch_imp of axis_combination_v1_0 is
 
 	component axis_combination_v1_0_blue_AXIS is
 		generic (
-		C_S_AXIS_TDATA_WIDTH	: integer	:= 32;
+		C_S_AXIS_TDATA_WIDTH	: integer	:= 16;
 		C_S_AXIS_FIFO_DEPTH		: integer	:= 8
 		);
 		port (
@@ -202,19 +208,24 @@ architecture arch_imp of axis_combination_v1_0 is
 
 	component axis_combination_v1_0_combined_AXIS is
 		generic (
-		C_M_AXIS_TDATA_WIDTH	: integer	:= 32;
-		C_M_START_COUNT	: integer	:= 32
+			C_M_AXIS_TDATA_WIDTH	: integer	:= 24;
+			C_M_AXIS_FIFO_DEPTH	: integer	:= 8
 		);
 		port (
-		M_AXIS_ACLK	: in std_logic;
-		M_AXIS_ARESETN	: in std_logic;
-		M_AXIS_TVALID	: out std_logic;
-		M_AXIS_TDATA	: out std_logic_vector(C_M_AXIS_TDATA_WIDTH-1 downto 0);
-		M_AXIS_TUSER	: out std_logic_vector(0 downto 0);
-		M_AXIS_TLAST	: out std_logic;
-		M_AXIS_TREADY	: in std_logic
+			pixel_data	: in std_logic_vector(C_M_AXIS_TDATA_WIDTH-1 downto 0);
+			SOF			: in std_logic;
+			EOL			: in std_logic;
+			valid		: in std_logic;
+			fifo_full	: out std_logic;
+			M_AXIS_ACLK	: in std_logic;
+			M_AXIS_ARESETN	: in std_logic; 
+			M_AXIS_TVALID	: out std_logic;
+			M_AXIS_TDATA	: out std_logic_vector(C_M_AXIS_TDATA_WIDTH-1 downto 0);
+			M_AXIS_TUSER	: out std_logic_vector(0 downto 0);
+			M_AXIS_TLAST	: out std_logic;
+			M_AXIS_TREADY	: in std_logic
 		);
-	end component axis_combination_v1_0_combined_AXIS;
+	end component;
 
 begin
 
@@ -294,10 +305,15 @@ axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 	generic map (
 		C_M_AXIS_TDATA_WIDTH	=> C_combined_AXIS_TDATA_WIDTH,
-		C_M_START_COUNT	=> C_combined_AXIS_START_COUNT
+		C_M_AXIS_FIFO_DEPTH		=> C_combined_AXIS_FIFO_DEPTH
 	)
 	port map (
-		M_AXIS_ACLK	=> combined_axis_aclk,
+		pixel_data		=> comb_out,
+		SOF				=> c_SOF,
+		EOL				=> c_EOL,
+		valid			=> pull_fifo,--reuse the signal that tells the inputs to pull or not
+		fifo_full		=> c_backup,
+		M_AXIS_ACLK		=> combined_axis_aclk,
 		M_AXIS_ARESETN	=> combined_axis_aresetn,
 		M_AXIS_TVALID	=> combined_axis_tvalid,
 		M_AXIS_TDATA	=> combined_axis_tdata,
@@ -337,6 +353,8 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 			end if;--imply latching with the top line
 		end if;
 	end process;
-	pull_fifo <= red_ready and blue_ready;--if both frames are locked start pulling from fifo
+	pull_fifo <= (red_ready and blue_ready) and not c_backup;--if both frames are locked start pulling from fifo and if there is space for the frames
+	c_SOF <= blue_SOF and red_SOF;
+	c_EOL <= blue_EOL and red_EOL;
 
 end arch_imp;

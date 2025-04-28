@@ -41,7 +41,7 @@ entity axis_combination_v1_0_blue_AXIS is
 end axis_combination_v1_0_blue_AXIS;
 
 architecture arch_imp of axis_combination_v1_0_blue_AXIS is
-	type	fifo_t is array(C_S_AXIS_FIFO_DEPTH+1 downto 0) of std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+	type	fifo_t is array(C_S_AXIS_FIFO_DEPTH-1 downto 0) of std_logic_vector(C_S_AXIS_TDATA_WIDTH+1 downto 0);
 
 	function clogb2 (bit_depth : integer) return integer is                  
 	variable depth  : integer := bit_depth;                               
@@ -142,9 +142,9 @@ begin
 	end process;
 
 	fifo_valid <= not fifo_empty;
-	blue_component <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_FIFO_DEPTH-1 downto 0);
-	EOL <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_FIFO_DEPTH);
-	SOF <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_FIFO_DEPTH+1);
+	blue_component <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH-1 downto 0);
+	EOL <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH);
+	SOF <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH+1);
 	read_inc <= pull_fifo;
 
 	S_AXIS_TREADY <= not fifo_full;
