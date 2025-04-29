@@ -333,8 +333,8 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 			red_enable  => red_enable,
 			blue_enable => blue_enable,
 			run         => run,
-			blue_ready  => '0',
-			red_ready   => '0'
+			blue_ready  => blue_ready,
+			red_ready   => red_ready
 		);
 
 	readyUnit: process(blue_axis_aresetn, blue_axis_aclk)--once SOF reaches lock sync for everything
@@ -344,7 +344,7 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 		if(blue_axis_aresetn = '0') then--no channel ready on reset
 			blue_ready <= '0';
 			red_ready <= '0';
-		elsif(rising_edge(blue_axis_aclk)) then
+		elsif(falling_edge(blue_axis_aclk)) then
 			if(red_enable = '1' and red_SOF = '1' and red_valid = '1')then
 				red_ready <= '1';
 			end if;--imply latching with the top line
@@ -353,6 +353,9 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 			end if;--imply latching with the top line
 		end if;
 	end process;
+	run <= '1';--hard code for testing, normally read out of control axi
+	red_enable <= '1';
+	blue_enable <= '1';--more tie offs
 	pull_fifo <= (red_ready and blue_ready) and not c_backup;--if both frames are locked start pulling from fifo and if there is space for the frames
 	c_SOF <= blue_SOF and red_SOF;
 	c_EOL <= blue_EOL and red_EOL;

@@ -88,21 +88,19 @@ begin
 	registers:process(S_AXIS_ACLK, S_AXIS_ARESETN) 
 	begin
 		fifo <= fifo;--????
-		write_inc <= write_inc;
 		if S_AXIS_ARESETN = '0' then
 			for i in 0 to C_S_AXIS_FIFO_DEPTH-1 loop
 				fifo(i) <= (others => '0');
 			end loop;
-			write_inc <= '0';
 		elsif rising_edge(S_AXIS_ACLK) then
 			if S_AXIS_TVALID = '1' and fifo_full = '0' then
 				fifo(to_integer(UNSIGNED(write_pointer))) <= S_AXIS_TUSER(0) & S_AXIS_TLAST & S_AXIS_TDATA;
-				write_inc <= '1';
 			else
-				write_inc <= '0';
 			end if;
 		end if;
 	end process;
+
+	write_inc <= S_AXIS_TVALID and not fifo_full;
 
 	pointers:process(S_AXIS_ACLK, S_AXIS_ARESETN)
 	begin
@@ -111,7 +109,7 @@ begin
 		if S_AXIS_ARESETN = '0' then
 			write_pointer <= (others => '0');
 			read_pointer <= (others => '0');
-		elsif falling_edge(S_AXIS_ACLK) then --assess pointers on the falling edge to allow 
+		elsif rising_edge(S_AXIS_ACLK) then --assess pointers on the falling edge to allow 
 			if read_inc = '1' then
 				read_pointer <= std_logic_vector(unsigned(read_pointer) + 1);
 			end if;
@@ -128,7 +126,7 @@ begin
 		if S_AXIS_ARESETN = '0' then
 			fifo_full <= '0';
 			fifo_empty <= '1';
-		elsif rising_edge(S_AXIS_ACLK) then
+		elsif falling_edge(S_AXIS_ACLK) then
 			if write_pointer = read_pointer then
 				if read_inc = '1' then
 					fifo_empty <= '1';

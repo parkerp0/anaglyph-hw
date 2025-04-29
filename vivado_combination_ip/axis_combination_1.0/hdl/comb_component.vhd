@@ -32,7 +32,7 @@ architecture rtl of comb_component is
 
     begin
 
-    mux0: process(red_channel,red_enable)
+    mux0: process(red_channel,red_enable,red_in)
     begin
         if red_enable = '1' then
             red_channel <= red_in((2* c_width)-1 downto c_width);
@@ -41,7 +41,7 @@ architecture rtl of comb_component is
         end if;
     end process;
 
-    mux1: process(blue_channel,blue_enable)
+    mux1: process(blue_channel,blue_enable,blue_in)
     begin
         if blue_enable = '1' then
             blue_channel <= blue_in((2* c_width)-1 downto c_width);

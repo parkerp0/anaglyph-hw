@@ -81,21 +81,19 @@ begin
 	registers:process(M_AXIS_ACLK, M_AXIS_ARESETN) 
 	begin
 		fifo <= fifo;--????
-		write_inc <= write_inc;
 		if M_AXIS_ARESETN = '0' then
 			for i in 0 to C_M_AXIS_FIFO_DEPTH-1 loop
 				fifo(i) <= (others => '0');
 			end loop;
-			write_inc <= '0';
-		elsif falling_edge(M_AXIS_ACLK) then
+		elsif rising_edge(M_AXIS_ACLK) then
 			if valid = '1' and s_fifo_full = '0' then
 				fifo(to_integer(UNSIGNED(write_pointer))) <= SOF & EOL & pixel_data;
-				write_inc <= '1';
 			else
-				write_inc <= '0';
 			end if;
 		end if;
 	end process;
+
+	write_inc <= valid and not s_fifo_full;
 
 	pointers:process(M_AXIS_ACLK, M_AXIS_ARESETN)
 	begin
