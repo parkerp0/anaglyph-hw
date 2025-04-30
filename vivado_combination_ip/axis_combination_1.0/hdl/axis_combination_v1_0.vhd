@@ -358,6 +358,7 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 	blue_enable <= '1';--more tie offs
 	pull_fifo <= (red_ready and blue_ready) and not c_backup;--if both frames are locked start pulling from fifo and if there is space for the frames
 	c_SOF <= blue_SOF and red_SOF;
-	c_EOL <= blue_EOL and red_EOL;
+	c_EOL <= blue_EOL or red_EOL;
+	--send end of line if only one match
 
 end arch_imp;

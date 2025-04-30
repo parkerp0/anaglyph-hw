@@ -1,8 +1,8 @@
 -- Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2020.1 (win64) Build 2902540 Wed May 27 19:54:49 MDT 2020
--- Date        : Thu Apr 24 18:47:20 2025
--- Host        : CO2041-14 running 64-bit major release  (build 9200)
+-- Date        : Wed Apr 30 12:55:37 2025
+-- Host        : CO2041-15 running 64-bit major release  (build 9200)
 -- Command     : write_vhdl -force -mode funcsim
 --               u:/anaglyph-hw/masterboard/masterboard.srcs/sources_1/bd/masterboard/ip/design_1_axis_subset_converter_1_0/design_1_axis_subset_converter_1_0_sim_netlist.vhdl
 -- Design      : design_1_axis_subset_converter_1_0
@@ -119,8 +119,7 @@ architecture STRUCTURE of design_1_axis_subset_converter_1_0_top_design_1_axis_s
   signal \^s_axis_tvalid\ : STD_LOGIC;
 begin
   \^m_axis_tready\ <= m_axis_tready;
-  \^s_axis_tdata\(23 downto 16) <= s_axis_tdata(23 downto 16);
-  \^s_axis_tdata\(7 downto 0) <= s_axis_tdata(7 downto 0);
+  \^s_axis_tdata\(15 downto 0) <= s_axis_tdata(15 downto 0);
   \^s_axis_tdest\(0) <= s_axis_tdest(0);
   \^s_axis_tid\(0) <= s_axis_tid(0);
   \^s_axis_tkeep\(1 downto 0) <= s_axis_tkeep(1 downto 0);
@@ -128,8 +127,7 @@ begin
   \^s_axis_tstrb\(1 downto 0) <= s_axis_tstrb(1 downto 0);
   \^s_axis_tuser\(0) <= s_axis_tuser(0);
   \^s_axis_tvalid\ <= s_axis_tvalid;
-  m_axis_tdata(15 downto 8) <= \^s_axis_tdata\(23 downto 16);
-  m_axis_tdata(7 downto 0) <= \^s_axis_tdata\(7 downto 0);
+  m_axis_tdata(15 downto 0) <= \^s_axis_tdata\(15 downto 0);
   m_axis_tdest(0) <= \^s_axis_tdest\(0);
   m_axis_tid(0) <= \^s_axis_tid\(0);
   m_axis_tkeep(1 downto 0) <= \^s_axis_tkeep\(1 downto 0);

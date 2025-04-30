@@ -50,7 +50,9 @@ architecture rtl of comb_component is
         end if;
     end process;
 
-    green_int <=('0' & blue_in(c_width-1 downto 0)) + ('0' & red_in(c_width-1 downto 0));
+    --green_int <=('0' & blue_in(c_width-1 downto 0)) + ('0' & red_in(c_width-1 downto 0))
+    --current theory to use only blue channel for intermediate
+    green_int <= blue_in(c_width-1 downto 0) & '0';
 
     greenDecider: process(blue_in,red_in,green_int,blue_enable,red_enable)
     begin
