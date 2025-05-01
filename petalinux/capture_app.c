@@ -13,14 +13,14 @@
 #define PIXEL_SIZE 3
 #define FRAME_SIZE (FRAME_WIDTH * FRAME_HEIGHT * PIXEL_SIZE)
 
-#define VDMA_BUF_PHYS_ADDR 0
+#define VDMA_BUF_PHYS_ADDR 0x10000000
 #define VDMA_REG_PHYS_ADDR 0
 #define VDMA_BUF_SIZE (FRAME_SIZE * 3)
 #define VDMA_REG_SIZE 0
 #define VDMA_PARK_PTR_REG 0
 
-#define GPIO_PHYS_ADDR 0xE000A000 // PS GPIO
-#define GPIO_SIZE 0x1000
+#define GPIO_PHYS_ADDR 0x41200000
+#define GPIO_SIZE 0x1
 #define GPIO_DATA_OFFSET 0
 #define GPIO_DIRM_OFFSET 0
 #define GPIO_OEN_OFFSET 0
@@ -44,12 +44,12 @@ int main() {
   // Map memory regions
   uint8_t *vdma_buffer = mmap(NULL, VDMA_BUF_SIZE, PROT_READ, MAP_SHARED,
                               mem_fd, VDMA_BUF_PHYS_ADDR);
-  uint32_t *vdma_regs = mmap(NULL, VDMA_REG_SIZE, PROT_READ, MAP_SHARED, mem_fd,
-                             VDMA_REG_PHYS_ADDR);
+  // uint32_t *vdma_regs = mmap(NULL, VDMA_REG_SIZE, PROT_READ, MAP_SHARED, mem_fd,
+    //                         VDMA_REG_PHYS_ADDR);
   uint32_t *gpio_regs = mmap(NULL, GPIO_SIZE, PROT_READ | PROT_WRITE,
                              MAP_SHARED, mem_fd, GPIO_PHYS_ADDR);
 
-  if (vdma_buffer == MAP_FAILED || vdma_regs == MAP_FAILED ||
+  if (vdma_buffer == MAP_FAILED ||
       gpio_regs == MAP_FAILED) {
     perror("mmap");
     close(mem_fd);
