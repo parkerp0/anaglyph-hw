@@ -129,7 +129,7 @@ begin
 			if write_pointer = read_pointer then
 				if read_inc = '1' then
 					fifo_empty <= '1';
-				elsif write_inc = '1' then
+				elsif write_inc = '1' and fifo_empty = '0' then
 					fifo_full <= '1';
 				end if;
 			else
@@ -143,7 +143,7 @@ begin
 	blue_component <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH-1 downto 0);
 	EOL <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH);
 	SOF <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH+1);
-	read_inc <= pull_fifo;
+	read_inc <= pull_fifo and not fifo_empty;
 
 	S_AXIS_TREADY <= not fifo_full;--so long as fifo is not full accept input
 

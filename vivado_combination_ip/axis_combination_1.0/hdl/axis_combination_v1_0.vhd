@@ -356,7 +356,7 @@ axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 	run <= '1';--hard code for testing, normally read out of control axi
 	red_enable <= '1';
 	blue_enable <= '1';--more tie offs
-	pull_fifo <= (red_ready and blue_ready) and not c_backup;--if both frames are locked start pulling from fifo and if there is space for the frames
+	pull_fifo <= (red_ready and blue_ready) and not c_backup and (blue_valid and red_valid);--if both frames are locked start pulling from fifo and if there is space for the frames
 	c_SOF <= blue_SOF and red_SOF;
 	c_EOL <= blue_EOL or red_EOL;
 	--send end of line if only one match
