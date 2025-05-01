@@ -30,12 +30,6 @@ volatile int keep_running = 1;
 
 void int_handler(int dummy) { keep_running = 0; }
 
-// GPIO setup for input buttons
-void gpio_setup(volatile uint32_t *gpio) {
-  gpio[GPIO_DIRM_OFFSET / 4] &= ~BUTTON_MASK;
-  gpio[GPIO_OEN_OFFSET / 4] &= ~BUTTON_MASK;
-}
-
 int read_buttons(volatile uint32_t *gpio) {
   return gpio[GPIO_DATA_OFFSET / 4] & BUTTON_MASK;
 }
@@ -62,7 +56,6 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  gpio_setup(gpio_regs);
   signal(SIGINT, int_handler);
 
   int last_frame = -1;
@@ -74,53 +67,52 @@ int main() {
 
   while (keep_running) {
     // Poll VDMA Park Pointer
-    uint32_t park_ptr = vdma_regs[VDMA_PARK_PTR_REG / 4];
-    int current_frame = park_ptr & 0x7;
+    // uint32_t park_ptr = vdma_regs[VDMA_PARK_PTR_REG / 4];
+    // int current_frame = park_ptr & 0x7;
 
     // Detect new frame
-    if (current_frame != last_frame) {
-      uint8_t *frame_ptr = vdma_buffer + (current_frame * FRAME_SIZE);
+    // if (current_frame != last_frame) {
+    uint8_t *frame_ptr = vdma_buffer;
 
-      // Read buttons
-      int buttons = read_buttons(gpio_regs);
+    // Read buttons
+    int buttons = read_buttons(gpio_regs);
 
-      // Button 1 pressed: Save frame to file
-      if ((buttons & 0x01) && !(last_buttons & 0x01)) {
-        char filename[64];
-        time_t now = time(NULL);
-        snprintf(filename, sizeof(filename), "frame_%ld.raw", now);
+    // Button 1 pressed: Save frame to file
+    if ((buttons & 0x01) && !(last_buttons & 0x01)) {
+      char filename[64];
+      time_t now = time(NULL);
+      snprintf(filename, sizeof(filename), "frame_%ld.raw", now);
 
-        FILE *f = fopen(filename, "wb");
-        if (f) {
-          fwrite(frame_ptr, 1, FRAME_SIZE, f);
-          fclose(f);
-          printf("Saved still image: %s\n", filename);
-        } else {
-          perror("fopen");
-        }
+      FILE *f = fopen(filename, "wb");
+      if (f) {
+        fwrite(frame_ptr, 1, FRAME_SIZE, f);
+        fclose(f);
+        printf("Saved still image: %s\n", filename);
+      } else {
+        perror("fopen");
       }
-
-      // Button 2 pressed: Toggle video streaming
-      if ((buttons & 0x02) && !(last_buttons & 0x02)) {
-        capturing = !capturing;
-        printf("%s video capture\n", capturing ? "Started" : "Stopped");
-      }
-
-      last_buttons = buttons;
-
-      // Stream to stdout if capturing
-      if (capturing) {
-        ssize_t written = write(STDOUT_FILENO, frame_ptr, FRAME_SIZE);
-        if (written != FRAME_SIZE) {
-          perror("write");
-          break;
-        }
-      }
-
-      last_frame = current_frame;
     }
 
-    usleep(1000); // ~1 ms poll loop
+    // Button 2 pressed: Toggle video streaming
+    if ((buttons & 0x02) && !(last_buttons & 0x02)) {
+      capturing = !capturing;
+      printf("%s video capture\n", capturing ? "Started" : "Stopped");
+    }
+
+    last_buttons = buttons;
+
+    // Stream to stdout if capturing
+    if (capturing) {
+      ssize_t written = write(STDOUT_FILENO, frame_ptr, FRAME_SIZE);
+      if (written != FRAME_SIZE) {
+        perror("write");
+        break;
+      }
+    }
+
+    // last_frame = current_frame;
+
+    usleep(1000 * 100); // ~100 ms poll loop
   }
 
   // Cleanup
