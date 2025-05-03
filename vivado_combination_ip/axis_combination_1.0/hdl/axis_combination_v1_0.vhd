@@ -12,10 +12,10 @@ entity axis_combination_v1_0 is
 
 		-- Parameters of Axi Slave Bus Interface control_AXI
 		C_control_AXI_DATA_WIDTH	: integer	:= 32;
-		C_control_AXI_ADDR_WIDTH	: integer	:= 4;
+		C_control_AXI_ADDR_WIDTH	: integer	:= 8;
 
 		C_red_AXIS_FIFO_DEPTH	:integer	:= 32;
-		C_blue_AXIS_FIFO_DEPTH	:integer	:= 32;
+		C_blue_AXIS_FIFO_DEPTH	:integer	:= 8;
 
 		-- Parameters of Axi Slave Bus Interface red_AXIS
 		C_red_AXIS_TDATA_WIDTH	: integer	:= 16;
@@ -114,6 +114,17 @@ architecture arch_imp of axis_combination_v1_0 is
 	signal red_ready	:std_logic;
 	signal blue_ready	:std_logic;
 
+	--transfer signals for debuging over axi lite
+	signal r_full : std_logic;
+	signal r_empty : std_logic;
+	signal r_wr_pointer : std_logic_vector(2 downto 0);
+	signal r_read_pointer : std_logic_vector(2 downto 0);
+
+	signal b_full : std_logic;
+	signal b_empty : std_logic;
+	signal b_wr_pointer : std_logic_vector(2 downto 0);
+	signal b_read_pointer : std_logic_vector(2 downto 0);
+
 
     component comb_component is
 		generic(
@@ -139,6 +150,25 @@ architecture arch_imp of axis_combination_v1_0 is
 		C_S_AXI_ADDR_WIDTH	: integer	:= 4
 		);
 		port (
+		pull		: in std_logic;
+		backup		: in std_logic;
+		SOF			: in std_logic;
+		EOL			: in std_logic;
+		r_component		: in std_logic_vector(15 downto 0);
+		r_ready			: in std_logic;
+		r_valid			: in std_logic;
+		r_full			: in std_logic;
+		r_empty			: in std_logic;
+		r_wr_pointer	: in std_logic_vector(2 downto 0);
+		r_read_pointer	: in std_logic_vector(2 downto 0);
+		b_component		: in std_logic_vector(15 downto 0);
+		b_valid			: in std_logic;
+		b_ready			: in std_logic;
+		b_full			: in std_logic;
+		b_empty			: in std_logic;
+		b_wr_pointer	: in std_logic_vector(2 downto 0);
+		b_read_pointer	: in std_logic_vector(2 downto 0);
+
 		S_AXI_ACLK	: in std_logic;
 		S_AXI_ARESETN	: in std_logic;
 		S_AXI_AWADDR	: in std_logic_vector(C_S_AXI_ADDR_WIDTH-1 downto 0);
@@ -174,7 +204,12 @@ architecture arch_imp of axis_combination_v1_0 is
 		red_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
 		SOF:	out std_logic;
 		EOL:	out std_logic;
-        
+
+		r_pointer: out std_logic_vector(2 downto 0);
+		w_pointer: out std_logic_vector(2 downto 0);
+		full:	out std_logic;
+		empty:	out std_logic;
+
 		S_AXIS_ACLK	: in std_logic;
 		S_AXIS_ARESETN	: in std_logic;
 		S_AXIS_TREADY	: out std_logic;
@@ -195,7 +230,13 @@ architecture arch_imp of axis_combination_v1_0 is
 		fifo_valid:	out std_logic;
         blue_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
 		SOF:	out std_logic;
-		EOL:	out std_logic;	
+		EOL:	out std_logic;
+
+		r_pointer: out std_logic_vector(2 downto 0);
+		w_pointer: out std_logic_vector(2 downto 0);
+		full:	out std_logic;
+		empty:	out std_logic;
+
 		S_AXIS_ACLK	: in std_logic;
 		S_AXIS_ARESETN	: in std_logic;
 		S_AXIS_TREADY	: out std_logic;
@@ -236,6 +277,25 @@ axis_combination_v1_0_control_AXI_inst : axis_combination_v1_0_control_AXI
 		C_S_AXI_ADDR_WIDTH	=> C_control_AXI_ADDR_WIDTH
 	)
 	port map (
+		pull => pull_fifo,
+		backup => c_backup,
+		SOF => c_SOF,
+		EOL => c_EOL,
+		r_component => red_input,
+		r_ready	=> red_ready,
+		r_valid => red_valid,
+		r_full => r_full,
+		r_empty => r_empty,
+		r_wr_pointer => r_wr_pointer,
+		r_read_pointer => r_read_pointer,
+		b_component => blue_input,
+		b_valid => blue_valid,
+		b_ready => blue_ready,
+		b_full => b_full,
+		b_empty => b_empty,
+		b_wr_pointer => b_wr_pointer,
+		b_read_pointer => b_read_pointer,
+
 		S_AXI_ACLK	=> control_axi_aclk,
 		S_AXI_ARESETN	=> control_axi_aresetn,
 		S_AXI_AWADDR	=> control_axi_awaddr,
@@ -263,7 +323,7 @@ axis_combination_v1_0_control_AXI_inst : axis_combination_v1_0_control_AXI
 axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 	generic map (
 		C_S_AXIS_TDATA_WIDTH	=> C_red_AXIS_TDATA_WIDTH,
-		C_S_AXIS_FIFO_DEPTH		=> C_red_AXIS_FIFO_DEPTH
+		C_S_AXIS_FIFO_DEPTH		=> 8
 	)
 	port map (
 		pull_fifo => pull_fifo,
@@ -271,6 +331,13 @@ axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 		red_component => red_input,
 		SOF => red_SOF,
 		EOL => red_EOL,
+
+		r_pointer => r_read_pointer,
+		w_pointer => r_wr_pointer,
+		full => r_full,
+		empty => r_empty,
+
+
 		S_AXIS_ACLK	=> red_axis_aclk,
 		S_AXIS_ARESETN	=> red_axis_aresetn,
 		S_AXIS_TREADY	=> red_axis_tready,
@@ -284,7 +351,7 @@ axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 	generic map (
 		C_S_AXIS_TDATA_WIDTH	=> C_blue_AXIS_TDATA_WIDTH,
-		C_S_AXIS_FIFO_DEPTH		=> C_blue_AXIS_FIFO_DEPTH
+		C_S_AXIS_FIFO_DEPTH		=> 8
 	)
 	port map (
 		pull_fifo => pull_fifo,
@@ -292,11 +359,17 @@ axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 		blue_component => blue_input,
 		SOF	=> blue_SOF,
 		EOL => blue_EOL,
+
+		r_pointer => b_read_pointer,
+		w_pointer => b_wr_pointer,
+		full => b_full,
+		empty => b_empty,
+
 		S_AXIS_ACLK	=> blue_axis_aclk,
 		S_AXIS_ARESETN	=> blue_axis_aresetn,
 		S_AXIS_TREADY	=> blue_axis_tready,
 		S_AXIS_TDATA	=> blue_axis_tdata,
-		S_AXIS_TUSER		=> blue_axis_tuser,
+		S_AXIS_TUSER	=> blue_axis_tuser,
 		S_AXIS_TLAST	=> blue_axis_tlast,
 		S_AXIS_TVALID	=> blue_axis_tvalid
 	);
@@ -305,7 +378,7 @@ axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 axis_combination_v1_0_combined_AXIS_inst : axis_combination_v1_0_combined_AXIS
 	generic map (
 		C_M_AXIS_TDATA_WIDTH	=> C_combined_AXIS_TDATA_WIDTH,
-		C_M_AXIS_FIFO_DEPTH		=> C_combined_AXIS_FIFO_DEPTH
+		C_M_AXIS_FIFO_DEPTH		=> 8
 	)
 	port map (
 		pixel_data		=> comb_out,

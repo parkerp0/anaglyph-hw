@@ -75,61 +75,70 @@ architecture implementation of axis_combination_v1_0_combined_AXIS is
  
 	 signal write_pointer 	: std_logic_vector(clogb2(C_M_AXIS_FIFO_DEPTH)-2 downto 0);
 	 signal read_pointer	: std_logic_vector(clogb2(C_M_AXIS_FIFO_DEPTH)-2 downto 0);
+	 
+	 signal invClock : std_logic;
 
 begin
 
-	registers:process(M_AXIS_ACLK, M_AXIS_ARESETN) 
+	registers:process(M_AXIS_ACLK) 
 	begin
-		fifo <= fifo;--????
-		if M_AXIS_ARESETN = '0' then
-			for i in 0 to C_M_AXIS_FIFO_DEPTH-1 loop
-				fifo(i) <= (others => '0');
-			end loop;
-		elsif rising_edge(M_AXIS_ACLK) then
-			if valid = '1' and s_fifo_full = '0' then
+		if rising_edge(M_AXIS_ACLK) then
+		  	if M_AXIS_ARESETN = '0' then
+                for i in 0 to C_M_AXIS_FIFO_DEPTH-1 loop
+                    fifo(i) <= (others => '0');
+                end loop;
+			elsif valid = '1' and s_fifo_full = '0' then
 				fifo(to_integer(UNSIGNED(write_pointer))) <= SOF & EOL & pixel_data;
-			else
 			end if;
+		else
+		  fifo <= fifo;
 		end if;
 	end process;
 
 	write_inc <= valid and not s_fifo_full;
 
-	pointers:process(M_AXIS_ACLK, M_AXIS_ARESETN)
+	pointers:process(M_AXIS_ACLK)
 	begin
-		write_pointer <= write_pointer;
-		read_pointer  <= read_pointer;
-		if M_AXIS_ARESETN = '0' then
-			write_pointer <= (others => '0');
-			read_pointer <= (others => '0');
-		elsif rising_edge(M_AXIS_ACLK) then --inc on rising edge to sync with M_AXIS protocol 
-			if read_inc = '1' then
-				read_pointer <= std_logic_vector(unsigned(read_pointer) + 1);
+		if rising_edge(M_AXIS_ACLK) then --assess pointers on the falling edge to allow 
+		    if M_AXIS_ARESETN = '0' then
+			    write_pointer <= (others => '0');
+			    read_pointer <= (others => '0');
+			else
+                if read_inc = '1' then
+                    read_pointer <= std_logic_vector(unsigned(read_pointer) + 1);
+                end if;
+                if write_inc = '1' then
+                    write_pointer <= std_logic_vector(unsigned(write_pointer) + 1);
+                end if;
 			end if;
-			if write_inc = '1' then
-				write_pointer <= std_logic_vector(unsigned(write_pointer) + 1);
-			end if;
+		else
+            write_pointer <= write_pointer;
+            read_pointer  <= read_pointer;
 		end if;
 	end process;
 
-	signals:process(M_AXIS_ACLK,M_AXIS_ARESETN)
+invClock <= not M_AXIS_ACLK;
+
+	signals:process(invClock)
 	begin
-		s_fifo_full <= s_fifo_full;
-		fifo_empty <= fifo_empty;
-		if M_AXIS_ARESETN = '0' then
-			s_fifo_full <= '0';
-			fifo_empty <= '1';
-		elsif falling_edge(M_AXIS_ACLK) then
-			if write_pointer = read_pointer then
+
+		if rising_edge(invClock) then
+			if M_AXIS_ARESETN = '0' then
+			     s_fifo_full <= '0';
+			     fifo_empty <= '1';
+			elsif write_pointer = read_pointer then
 				if read_inc = '1' then
 					fifo_empty <= '1';
-				elsif write_inc = '1' then
+				elsif write_inc = '1' and fifo_empty = '0' then
 					s_fifo_full <= '1';
 				end if;
 			else
 				s_fifo_full <= '0';
 				fifo_empty <= '0';
 			end if;
+		else
+		  	s_fifo_full <= s_fifo_full;
+		    fifo_empty <= fifo_empty;
 		end if;
 	end process;
 

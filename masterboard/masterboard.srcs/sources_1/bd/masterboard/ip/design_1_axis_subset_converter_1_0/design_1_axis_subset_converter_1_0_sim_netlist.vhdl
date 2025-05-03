@@ -1,10 +1,10 @@
 -- Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2020.1 (win64) Build 2902540 Wed May 27 19:54:49 MDT 2020
--- Date        : Wed Apr 30 12:55:37 2025
+-- Date        : Wed Apr 30 12:55:36 2025
 -- Host        : CO2041-15 running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode funcsim
---               u:/anaglyph-hw/masterboard/masterboard.srcs/sources_1/bd/masterboard/ip/design_1_axis_subset_converter_1_0/design_1_axis_subset_converter_1_0_sim_netlist.vhdl
+-- Command     : write_vhdl -force -mode funcsim -rename_top design_1_axis_subset_converter_1_0 -prefix
+--               design_1_axis_subset_converter_1_0_ design_1_axis_subset_converter_1_0_sim_netlist.vhdl
 -- Design      : design_1_axis_subset_converter_1_0
 -- Purpose     : This VHDL netlist is a functional simulation representation of the design and should not be modified or
 --               synthesized. This netlist cannot be used for SDF annotated simulation.
@@ -102,8 +102,6 @@ entity design_1_axis_subset_converter_1_0_top_design_1_axis_subset_converter_1_0
   attribute G_TASK_SEVERITY_INFO of design_1_axis_subset_converter_1_0_top_design_1_axis_subset_converter_1_0 : entity is 0;
   attribute G_TASK_SEVERITY_WARNING : integer;
   attribute G_TASK_SEVERITY_WARNING of design_1_axis_subset_converter_1_0_top_design_1_axis_subset_converter_1_0 : entity is 1;
-  attribute ORIG_REF_NAME : string;
-  attribute ORIG_REF_NAME of design_1_axis_subset_converter_1_0_top_design_1_axis_subset_converter_1_0 : entity is "top_design_1_axis_subset_converter_1_0";
 end design_1_axis_subset_converter_1_0_top_design_1_axis_subset_converter_1_0;
 
 architecture STRUCTURE of design_1_axis_subset_converter_1_0_top_design_1_axis_subset_converter_1_0 is

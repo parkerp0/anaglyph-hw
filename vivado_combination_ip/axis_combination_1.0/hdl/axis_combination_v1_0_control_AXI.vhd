@@ -17,6 +17,30 @@ entity axis_combination_v1_0_control_AXI is
 	port (
 		-- Users to add ports here
 
+
+
+		pull		: in std_logic;
+		backup		: in std_logic;
+
+		SOF			: in std_logic;
+		EOL			: in std_logic;
+
+		r_component		: in std_logic_vector(15 downto 0);
+		r_ready			: in std_logic;
+		r_valid			: in std_logic;
+		r_full			: in std_logic;
+		r_empty			: in std_logic;
+		r_wr_pointer	: in std_logic_vector(2 downto 0);
+		r_read_pointer	: in std_logic_vector(2 downto 0);
+
+		b_component		: in std_logic_vector(15 downto 0);
+		b_valid			: in std_logic;
+		b_ready			: in std_logic;
+		b_full			: in std_logic;
+		b_empty			: in std_logic;
+		b_wr_pointer	: in std_logic_vector(2 downto 0);
+		b_read_pointer	: in std_logic_vector(2 downto 0);
+
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -207,6 +231,9 @@ begin
 	-- These registers are cleared when reset (active low) is applied.
 	-- Slave register write enable is asserted when valid address and data are available
 	-- and the slave is ready to accept the write address and write data.
+
+	--reg 1 is the only write enabled register everything else will be
+	-- 
 	slv_reg_wren <= axi_wready and S_AXI_WVALID and axi_awready and S_AXI_AWVALID ;
 
 	process (S_AXI_ACLK)
@@ -346,6 +373,11 @@ begin
 	-- and the slave is ready to accept the read address.
 	slv_reg_rden <= axi_arready and S_AXI_ARVALID and (not axi_rvalid) ;
 
+	-- slv reg 1 is blue channel
+	-- slv reg 2 is red channel
+	-- slv reg 3 is combined signaling
+
+
 	process (slv_reg0, slv_reg1, slv_reg2, slv_reg3, axi_araddr, S_AXI_ARESETN, slv_reg_rden)
 	variable loc_addr :std_logic_vector(OPT_MEM_ADDR_BITS downto 0);
 	begin
@@ -355,11 +387,14 @@ begin
 	      when b"00" =>
 	        reg_data_out <= slv_reg0;
 	      when b"01" =>
-	        reg_data_out <= slv_reg1;
+	        reg_data_out(25 downto 0) <= b_valid & b_ready & b_full & b_empty & b_wr_pointer & b_read_pointer & b_component;
+	        reg_data_out(31 downto 26) <= (others => '0');
 	      when b"10" =>
-	        reg_data_out <= slv_reg2;
+	        reg_data_out(25 downto 0) <= r_valid & r_ready & r_full & r_empty & r_wr_pointer & r_read_pointer & r_component;
+	        reg_data_out(31 downto 26) <= (others => '0');
 	      when b"11" =>
-	        reg_data_out <= slv_reg3;
+	        reg_data_out(3 downto 0) <= pull & backup & SOF & EOL;
+	        reg_data_out(31 downto 4) <= (others => '0');
 	      when others =>
 	        reg_data_out  <= (others => '0');
 	    end case;

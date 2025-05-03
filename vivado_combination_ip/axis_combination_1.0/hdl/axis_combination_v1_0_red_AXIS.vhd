@@ -20,6 +20,11 @@ entity axis_combination_v1_0_red_AXIS is
         red_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
 		SOF:	out std_logic;
 		EOL:	out std_logic;
+
+		r_pointer: out std_logic_vector(2 downto 0);
+		w_pointer: out std_logic_vector(2 downto 0);
+		full:	out std_logic;
+		empty:	out std_logic;
         
 		-- User ports ends
 		-- Do not modify the ports beyond this line
@@ -76,6 +81,8 @@ architecture arch_imp of axis_combination_v1_0_red_AXIS is
 	signal write_pointer 	: std_logic_vector(clogb2(C_S_AXIS_FIFO_DEPTH)-2 downto 0);
 	signal read_pointer		: std_logic_vector(clogb2(C_S_AXIS_FIFO_DEPTH)-2 downto 0);
 	
+	signal invClock        : std_logic;
+	
 	--if write and read are pointing at the same spot the fifo is either full or empty,
 	--if the write catches read it is full
 	--if read catches up to write then it is empty
@@ -85,58 +92,65 @@ architecture arch_imp of axis_combination_v1_0_red_AXIS is
 
 begin
 
-	registers:process(S_AXIS_ACLK, S_AXIS_ARESETN) 
+	registers:process(S_AXIS_ACLK) 
 	begin
-		fifo <= fifo;--????
-		if S_AXIS_ARESETN = '0' then
-			for i in 0 to C_S_AXIS_FIFO_DEPTH-1 loop
-				fifo(i) <= (others => '0');
-			end loop;
-		elsif rising_edge(S_AXIS_ACLK) then
-			if S_AXIS_TVALID = '1' and fifo_full = '0' then
+		if rising_edge(S_AXIS_ACLK) then
+		  	if S_AXIS_ARESETN = '0' then
+                for i in 0 to C_S_AXIS_FIFO_DEPTH-1 loop
+                    fifo(i) <= (others => '0');
+                end loop;
+			elsif S_AXIS_TVALID = '1' and fifo_full = '0' then
 				fifo(to_integer(UNSIGNED(write_pointer))) <= S_AXIS_TUSER(0) & S_AXIS_TLAST & S_AXIS_TDATA;
-			else
 			end if;
+		else
+		  fifo <= fifo;
 		end if;
 	end process;
 
 	write_inc <= S_AXIS_TVALID and not fifo_full;
 
-	pointers:process(S_AXIS_ACLK, S_AXIS_ARESETN)
+	pointers:process(S_AXIS_ACLK)
 	begin
-		write_pointer <= write_pointer;
-		read_pointer  <= read_pointer;
-		if S_AXIS_ARESETN = '0' then
-			write_pointer <= (others => '0');
-			read_pointer <= (others => '0');
-		elsif rising_edge(S_AXIS_ACLK) then --assess pointers on the falling edge to allow 
-			if read_inc = '1' then
-				read_pointer <= std_logic_vector(unsigned(read_pointer) + 1);
+		if rising_edge(S_AXIS_ACLK) then --assess pointers on the falling edge to allow 
+		    if S_AXIS_ARESETN = '0' then
+			    write_pointer <= (others => '0');
+			    read_pointer <= (others => '0');
+			else
+                if read_inc = '1' then
+                    read_pointer <= std_logic_vector(unsigned(read_pointer) + 1);
+                end if;
+                if write_inc = '1' then
+                    write_pointer <= std_logic_vector(unsigned(write_pointer) + 1);
+                end if;
 			end if;
-			if write_inc = '1' then
-				write_pointer <= std_logic_vector(unsigned(write_pointer) + 1);
-			end if;
+		else
+            write_pointer <= write_pointer;
+            read_pointer  <= read_pointer;
 		end if;
 	end process;
+	
+	invClock <= not S_AXIS_ACLK;
 
-	signals:process(S_AXIS_ACLK,S_AXIS_ARESETN)
+	signals:process(invClock)
 	begin
-		fifo_full <= fifo_full;
-		fifo_empty <= fifo_empty;
-		if S_AXIS_ARESETN = '0' then
-			fifo_full <= '0';
-			fifo_empty <= '1';
-		elsif falling_edge(S_AXIS_ACLK) then
-			if write_pointer = read_pointer then
+
+		if rising_edge(invClock) then
+			if S_AXIS_ARESETN = '0' then
+			     fifo_full <= '0';
+			     fifo_empty <= '1';
+			elsif write_pointer = read_pointer then
 				if read_inc = '1' then
 					fifo_empty <= '1';
 				elsif write_inc = '1' and fifo_empty = '0' then
-					fifo_full <= '1';
+					fifo_full <= '1';--this will enable pixel drops but might be worth it while troubleshooting
 				end if;
 			else
 				fifo_full <= '0';
 				fifo_empty <= '0';
 			end if;
+		else
+		  	fifo_full <= fifo_full;
+		    fifo_empty <= fifo_empty;
 		end if;
 	end process;
 
@@ -148,6 +162,9 @@ begin
 
 	S_AXIS_TREADY <= not fifo_full;--so long as fifo is not full accept input
 
-
+	r_pointer <= read_pointer;
+	w_pointer <= write_pointer;
+	full	<= fifo_full;
+	empty	<= fifo_empty;
 
 end arch_imp;
