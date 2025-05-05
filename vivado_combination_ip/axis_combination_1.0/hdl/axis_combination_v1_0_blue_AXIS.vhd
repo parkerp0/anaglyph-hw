@@ -138,7 +138,7 @@ begin
 			     fifo_full <= '0';
 			     fifo_empty <= '1';
 			elsif write_pointer = read_pointer then
-				if read_inc = '1' then
+				if read_inc = '1' and fifo_full = '0' then
 					fifo_empty <= '1';
 				elsif write_inc = '1' and fifo_empty = '0' then
 					fifo_full <= '1';

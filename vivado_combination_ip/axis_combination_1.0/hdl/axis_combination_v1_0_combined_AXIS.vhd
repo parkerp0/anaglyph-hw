@@ -87,7 +87,7 @@ begin
                 for i in 0 to C_M_AXIS_FIFO_DEPTH-1 loop
                     fifo(i) <= (others => '0');
                 end loop;
-			elsif valid = '1' and s_fifo_full = '0' then
+			elsif write_inc = '1' then
 				fifo(to_integer(UNSIGNED(write_pointer))) <= SOF & EOL & pixel_data;
 			end if;
 		else
@@ -127,7 +127,7 @@ invClock <= not M_AXIS_ACLK;
 			     s_fifo_full <= '0';
 			     fifo_empty <= '1';
 			elsif write_pointer = read_pointer then
-				if read_inc = '1' then
+				if read_inc = '1' and s_fifo_full = '0' then
 					fifo_empty <= '1';
 				elsif write_inc = '1' and fifo_empty = '0' then
 					s_fifo_full <= '1';
