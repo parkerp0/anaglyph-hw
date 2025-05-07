@@ -1,0 +1,63 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"0.762924",
+   "Default View_TopLeft":"304,-30",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.0r6  2020-01-29 bk=1.5227 VDI=41 GEI=36 GUI=JA:9.0 non-TLS
+#  -string -flagsOSRD
+preplace port DDR -pg 1 -lvl 10 -x 3070 -y 330 -defaultsOSRD
+preplace port FIXED_IO -pg 1 -lvl 10 -x 3070 -y 350 -defaultsOSRD
+preplace port IO_HDMIO -pg 1 -lvl 10 -x 3070 -y 20 -defaultsOSRD
+preplace port fmc_imageon_iic -pg 1 -lvl 10 -x 3070 -y 40 -defaultsOSRD
+preplace port fmc_ipmi_id_eeprom -pg 1 -lvl 10 -x 3070 -y 80 -defaultsOSRD
+preplace port IO_VITA_CAM -pg 1 -lvl 0 -x 0 -y 670 -defaultsOSRD
+preplace port IO_HDMII_spdif -pg 1 -lvl 0 -x 0 -y 20 -defaultsOSRD
+preplace port fmc_imageon_vclk -pg 1 -lvl 0 -x 0 -y 610 -defaultsOSRD
+preplace portBus fmc_imageon_iic_rst_n -pg 1 -lvl 10 -x 3070 -y 60 -defaultsOSRD
+preplace inst processing_system7_0 -pg 1 -lvl 9 -x 2780 -y 440 -defaultsOSRD
+preplace inst rst_clk_wiz_0_148M -pg 1 -lvl 2 -x 390 -y 860 -defaultsOSRD
+preplace inst rst_ps7_0_100M -pg 1 -lvl 2 -x 390 -y 110 -defaultsOSRD
+preplace inst axi_smc -pg 1 -lvl 8 -x 2400 -y 490 -defaultsOSRD
+preplace inst axi_vdma_0 -pg 1 -lvl 7 -x 2080 -y 520 -defaultsOSRD
+preplace inst axis_subset_converter_0 -pg 1 -lvl 6 -x 1720 -y 560 -defaultsOSRD
+preplace inst clk_wiz_0 -pg 1 -lvl 1 -x 110 -y 600 -defaultsOSRD
+preplace inst ps7_0_axi_periph -pg 1 -lvl 3 -x 750 -y 230 -defaultsOSRD
+preplace inst onsemi_vita_cam_0 -pg 1 -lvl 4 -x 1120 -y 300 -defaultsOSRD
+preplace inst v_vid_in_axi4s_0 -pg 1 -lvl 5 -x 1410 -y 760 -defaultsOSRD
+preplace inst xlconstant_0 -pg 1 -lvl 3 -x 750 -y 590 -defaultsOSRD
+preplace inst xlconstant_2 -pg 1 -lvl 3 -x 750 -y 490 -defaultsOSRD
+preplace netloc clk_wiz_0_clk_out1 1 1 6 210 650 N 650 910 630 1290 630 1560 640 1900
+preplace netloc clk_wiz_0_locked 1 1 1 200 610n
+preplace netloc fmc_imageon_video_clk1_1 1 0 1 NJ 610
+preplace netloc processing_system7_0_FCLK_CLK0 1 1 9 220 10 570 10 940 480 NJ 480 NJ 480 1910 390 NJ 390 2550 270 3010
+preplace netloc processing_system7_0_FCLK_CLK1 1 6 4 1910 650 2250 580 2550 610 3030
+preplace netloc processing_system7_0_FCLK_RESET0_N 1 0 10 20 530 220 660 NJ 660 NJ 660 1270J 650 1530J 660 NJ 660 NJ 660 NJ 660 3020
+preplace netloc processing_system7_0_FCLK_RESET1_N 1 7 3 2260 620 NJ 620 3010
+preplace netloc rst_clk_wiz_0_148M_interconnect_aresetn 1 2 4 560J 680 950J 580 NJ 580 N
+preplace netloc rst_clk_wiz_0_148M_peripheral_aresetn 1 2 3 580 790 NJ 790 NJ
+preplace netloc rst_ps7_0_100M_interconnect_aresetn 1 2 1 N 130
+preplace netloc rst_ps7_0_100M_peripheral_aresetn 1 2 5 560 430 960 470 NJ 470 NJ 470 1880J
+preplace netloc rst_ps7_0_100M_peripheral_reset 1 2 2 560 20 960J
+preplace netloc processing_system7_0_FCLK_CLK2 1 3 7 970 640 NJ 640 1550J 650 1890J 670 NJ 670 NJ 670 3040
+preplace netloc xlconstant_0_dout 1 3 1 930J 340n
+preplace netloc xlconstant_2_dout 1 3 2 950 490 1260
+preplace netloc axi_smc_M00_AXI 1 8 1 2540 430n
+preplace netloc axis_subset_converter_0_M_AXIS 1 6 1 1890 470n
+preplace netloc processing_system7_0_DDR 1 9 1 NJ 330
+preplace netloc ps7_0_axi_periph_M03_AXI 1 3 4 920J 440 NJ 440 NJ 440 1880
+preplace netloc processing_system7_0_FIXED_IO 1 9 1 NJ 350
+preplace netloc axi_vdma_0_M_AXI_MM2S 1 7 1 N 460
+preplace netloc processing_system7_0_M_AXI_GP0 1 2 8 580 30 NJ 30 NJ 30 NJ 30 NJ 30 NJ 30 NJ 30 3040
+preplace netloc axi_vdma_0_M_AXI_S2MM 1 7 1 N 480
+preplace netloc ps7_0_axi_periph_M01_AXI 1 3 1 950 210n
+preplace netloc onsemi_vita_cam_0_VID_IO_OUT 1 4 1 1280 290n
+preplace netloc v_vid_in_axi4s_0_video_out 1 5 1 1540 540n
+preplace netloc IO_VITA_CAM_1 1 0 4 NJ 670 NJ 670 NJ 670 900J
+levelinfo -pg 1 0 110 390 750 1120 1410 1720 2080 2400 2780 3070
+pagesize -pg 1 -db -bbox -sgen -170 0 3300 970
+"
+}
+{
+   "da_axi4_cnt":"1",
+   "da_clkrst_cnt":"1"
+}
