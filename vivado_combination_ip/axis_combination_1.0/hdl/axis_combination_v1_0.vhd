@@ -18,7 +18,7 @@ entity axis_combination_v1_0 is
 		C_blue_AXIS_FIFO_DEPTH	:integer	:= 8;
 
 		-- Parameters of Axi Slave Bus Interface red_AXIS
-		C_red_AXIS_TDATA_WIDTH	: integer	:= 16;
+		C_red_AXIS_TDATA_WIDTH	: integer	:= 8;
 
 		-- Parameters of Axi Slave Bus Interface blue_AXIS
 		C_blue_AXIS_TDATA_WIDTH	: integer	:= 16;
@@ -117,13 +117,9 @@ architecture arch_imp of axis_combination_v1_0 is
 	--transfer signals for debuging over axi lite
 	signal r_full : std_logic;
 	signal r_empty : std_logic;
-	signal r_wr_pointer : std_logic_vector(2 downto 0);
-	signal r_read_pointer : std_logic_vector(2 downto 0);
 
 	signal b_full : std_logic;
 	signal b_empty : std_logic;
-	signal b_wr_pointer : std_logic_vector(2 downto 0);
-	signal b_read_pointer : std_logic_vector(2 downto 0);
 
 
     component comb_component is
@@ -131,7 +127,7 @@ architecture arch_imp of axis_combination_v1_0 is
 			c_width : integer   :=  8
 		);
 		port(
-			red_in      : in   std_logic_vector((2* c_width)-1 downto 0);
+			red_in      : in   std_logic_vector((1* c_width)-1 downto 0);
 			blue_in     : in   std_logic_vector((2* c_width)-1 downto 0);
 			comb_out    : out  std_logic_vector((3* c_width)-1 downto 0);
 	
@@ -154,20 +150,16 @@ architecture arch_imp of axis_combination_v1_0 is
 		backup		: in std_logic;
 		SOF			: in std_logic;
 		EOL			: in std_logic;
-		r_component		: in std_logic_vector(15 downto 0);
+		r_component		: in std_logic_vector(7 downto 0);
 		r_ready			: in std_logic;
 		r_valid			: in std_logic;
 		r_full			: in std_logic;
 		r_empty			: in std_logic;
-		r_wr_pointer	: in std_logic_vector(2 downto 0);
-		r_read_pointer	: in std_logic_vector(2 downto 0);
 		b_component		: in std_logic_vector(15 downto 0);
 		b_valid			: in std_logic;
 		b_ready			: in std_logic;
 		b_full			: in std_logic;
 		b_empty			: in std_logic;
-		b_wr_pointer	: in std_logic_vector(2 downto 0);
-		b_read_pointer	: in std_logic_vector(2 downto 0);
 
 		S_AXI_ACLK	: in std_logic;
 		S_AXI_ARESETN	: in std_logic;
@@ -205,8 +197,6 @@ architecture arch_imp of axis_combination_v1_0 is
 		SOF:	out std_logic;
 		EOL:	out std_logic;
 
-		r_pointer: out std_logic_vector(2 downto 0);
-		w_pointer: out std_logic_vector(2 downto 0);
 		full:	out std_logic;
 		empty:	out std_logic;
 
@@ -232,8 +222,6 @@ architecture arch_imp of axis_combination_v1_0 is
 		SOF:	out std_logic;
 		EOL:	out std_logic;
 
-		r_pointer: out std_logic_vector(2 downto 0);
-		w_pointer: out std_logic_vector(2 downto 0);
 		full:	out std_logic;
 		empty:	out std_logic;
 
@@ -286,15 +274,11 @@ axis_combination_v1_0_control_AXI_inst : axis_combination_v1_0_control_AXI
 		r_valid => red_valid,
 		r_full => r_full,
 		r_empty => r_empty,
-		r_wr_pointer => r_wr_pointer,
-		r_read_pointer => r_read_pointer,
 		b_component => blue_input,
 		b_valid => blue_valid,
 		b_ready => blue_ready,
 		b_full => b_full,
 		b_empty => b_empty,
-		b_wr_pointer => b_wr_pointer,
-		b_read_pointer => b_read_pointer,
 
 		S_AXI_ACLK	=> control_axi_aclk,
 		S_AXI_ARESETN	=> control_axi_aresetn,
@@ -332,8 +316,6 @@ axis_combination_v1_0_red_AXIS_inst : axis_combination_v1_0_red_AXIS
 		SOF => red_SOF,
 		EOL => red_EOL,
 
-		r_pointer => r_read_pointer,
-		w_pointer => r_wr_pointer,
 		full => r_full,
 		empty => r_empty,
 
@@ -360,8 +342,6 @@ axis_combination_v1_0_blue_AXIS_inst : axis_combination_v1_0_blue_AXIS
 		SOF	=> blue_SOF,
 		EOL => blue_EOL,
 
-		r_pointer => b_read_pointer,
-		w_pointer => b_wr_pointer,
 		full => b_full,
 		empty => b_empty,
 

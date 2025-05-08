@@ -10,7 +10,7 @@ entity axis_combination_v1_0_red_AXIS is
 		-- Do not modify the parameters beyond this line
 
 		-- AXI4Stream sink: Data Width
-		C_S_AXIS_TDATA_WIDTH	: integer	:= 16;
+		C_S_AXIS_TDATA_WIDTH	: integer	:= 8;
 		C_S_AXIS_FIFO_DEPTH		: integer	:= 8
 	);
 	port (
@@ -21,8 +21,6 @@ entity axis_combination_v1_0_red_AXIS is
 		SOF:	out std_logic;
 		EOL:	out std_logic;
 
-		r_pointer: out std_logic_vector(2 downto 0);
-		w_pointer: out std_logic_vector(2 downto 0);
 		full:	out std_logic;
 		empty:	out std_logic;
         
@@ -162,8 +160,6 @@ begin
 
 	S_AXIS_TREADY <= not fifo_full;--so long as fifo is not full accept input
 
-	r_pointer <= read_pointer;
-	w_pointer <= write_pointer;
 	full	<= fifo_full;
 	empty	<= fifo_empty;
 

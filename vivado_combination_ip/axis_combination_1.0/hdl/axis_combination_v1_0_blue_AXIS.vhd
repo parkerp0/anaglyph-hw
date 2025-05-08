@@ -20,8 +20,6 @@ entity axis_combination_v1_0_blue_AXIS is
         blue_component: out std_logic_vector(C_S_AXIS_TDATA_WIDTH-1 downto 0);
 		SOF:	out std_logic;
 		EOL:	out std_logic;
-		r_pointer: out std_logic_vector(2 downto 0);
-		w_pointer: out std_logic_vector(2 downto 0);
 		full:	out std_logic;
 		empty:	out std_logic;
 
@@ -161,8 +159,6 @@ begin
 
 	S_AXIS_TREADY <= not fifo_full;--so long as fifo is not full accept input
 
-	r_pointer <= read_pointer;
-	w_pointer <= write_pointer;
 	full	<= fifo_full;
 	empty	<= fifo_empty;
 

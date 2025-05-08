@@ -9,7 +9,7 @@ entity comb_component is
         c_width : integer   :=  8
     );
     port(
-        red_in      : in   std_logic_vector((2* c_width)-1 downto 0);
+        red_in      : in   std_logic_vector((1* c_width)-1 downto 0);
         blue_in     : in   std_logic_vector((2* c_width)-1 downto 0);
         comb_out    : out  std_logic_vector((3* c_width)-1 downto 0);
 
@@ -35,7 +35,7 @@ architecture rtl of comb_component is
     mux0: process(red_channel,red_enable,red_in)
     begin
         if red_enable = '1' then
-            red_channel <= red_in((2* c_width)-1 downto c_width);
+            red_channel <= red_in;
         else
             red_channel <= (others => '0');
         end if;
@@ -57,7 +57,7 @@ architecture rtl of comb_component is
     greenDecider: process(blue_in,red_in,green_int,blue_enable,red_enable)
     begin
         if blue_enable = '1' and red_enable = '1' then
-            green_channel <= green_int(c_width downto 1);--apply the division by downshift by 1
+            green_channel <= green_int(c_width-1 downto 0);--apply the division by downshift by 1
         elsif blue_enable = '1' then
             green_channel <= blue_in(c_width-1 downto 0);
         elsif red_enable = '1' then

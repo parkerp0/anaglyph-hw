@@ -25,21 +25,17 @@ entity axis_combination_v1_0_control_AXI is
 		SOF			: in std_logic;
 		EOL			: in std_logic;
 
-		r_component		: in std_logic_vector(15 downto 0);
+		r_component		: in std_logic_vector(7 downto 0);
 		r_ready			: in std_logic;
 		r_valid			: in std_logic;
 		r_full			: in std_logic;
 		r_empty			: in std_logic;
-		r_wr_pointer	: in std_logic_vector(2 downto 0);
-		r_read_pointer	: in std_logic_vector(2 downto 0);
 
 		b_component		: in std_logic_vector(15 downto 0);
 		b_valid			: in std_logic;
 		b_ready			: in std_logic;
 		b_full			: in std_logic;
 		b_empty			: in std_logic;
-		b_wr_pointer	: in std_logic_vector(2 downto 0);
-		b_read_pointer	: in std_logic_vector(2 downto 0);
 
 		-- User ports ends
 		-- Do not modify the ports beyond this line
@@ -387,11 +383,11 @@ begin
 	      when b"00" =>
 	        reg_data_out <= slv_reg0;
 	      when b"01" =>
-	        reg_data_out(25 downto 0) <= b_valid & b_ready & b_full & b_empty & b_wr_pointer & b_read_pointer & b_component;
-	        reg_data_out(31 downto 26) <= (others => '0');
+	        reg_data_out(19 downto 0) <= b_valid & b_ready & b_full & b_empty & b_component;
+	        reg_data_out(31 downto 20) <= (others => '0');
 	      when b"10" =>
-	        reg_data_out(25 downto 0) <= r_valid & r_ready & r_full & r_empty & r_wr_pointer & r_read_pointer & r_component;
-	        reg_data_out(31 downto 26) <= (others => '0');
+	        reg_data_out(11 downto 0) <= r_valid & r_ready & r_full & r_empty & r_component;
+	        reg_data_out(31 downto 12) <= (others => '0');
 	      when b"11" =>
 	        reg_data_out(3 downto 0) <= pull & backup & SOF & EOL;
 	        reg_data_out(31 downto 4) <= (others => '0');
