@@ -44,13 +44,13 @@ int main() {
   // Map memory regions
   uint8_t *vdma_buffer = mmap(NULL, VDMA_BUF_SIZE, PROT_READ, MAP_SHARED,
                               mem_fd, VDMA_BUF_PHYS_ADDR);
-  // uint32_t *vdma_regs = mmap(NULL, VDMA_REG_SIZE, PROT_READ, MAP_SHARED, mem_fd,
-    //                         VDMA_REG_PHYS_ADDR);
+  // uint32_t *vdma_regs = mmap(NULL, VDMA_REG_SIZE, PROT_READ, MAP_SHARED,
+  // mem_fd,
+  //                         VDMA_REG_PHYS_ADDR);
   uint32_t *gpio_regs = mmap(NULL, GPIO_SIZE, PROT_READ | PROT_WRITE,
                              MAP_SHARED, mem_fd, GPIO_PHYS_ADDR);
 
-  if (vdma_buffer == MAP_FAILED ||
-      gpio_regs == MAP_FAILED) {
+  if (vdma_buffer == MAP_FAILED || gpio_regs == MAP_FAILED) {
     perror("mmap");
     close(mem_fd);
     return EXIT_FAILURE;
