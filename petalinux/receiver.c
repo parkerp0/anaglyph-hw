@@ -8,7 +8,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#define VDMA_BUF_BASE_ADDR 0x00000000
+#define VDMA_BUF_BASE_ADDR 0x10500000
 #define VDMA_BUF_SIZE 1920 * 1080 * 3
 
 #define PORT 8080
