@@ -157,7 +157,7 @@ begin
 	SOF <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH+1);
 	read_inc <= pull_fifo and not fifo_empty;
 
-	S_AXIS_TREADY <= write_inc;--so long as fifo is not full accept input
+	S_AXIS_TREADY <= write_inc or not fifo_full;--so long as fifo is not full accept input
 
 	full	<= fifo_full;
 	empty	<= fifo_empty;

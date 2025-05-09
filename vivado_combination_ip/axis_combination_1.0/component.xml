@@ -572,7 +572,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>78e1fed8</spirit:value>
+            <spirit:value>11713c89</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -588,7 +588,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>78e1fed8</spirit:value>
+            <spirit:value>11713c89</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -631,7 +631,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>37ddeba4</spirit:value>
+            <spirit:value>9237ae38</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -1368,7 +1368,7 @@
       <spirit:file>
         <spirit:name>hdl/axis_combination_v1_0.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_f872f915</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_b14dc95b</spirit:userFileType>
       </spirit:file>
     </spirit:fileSet>
     <spirit:fileSet>
@@ -1544,8 +1544,8 @@
         <xilinx:taxonomy>AXI_Peripheral</xilinx:taxonomy>
       </xilinx:taxonomies>
       <xilinx:displayName>axis_combination_v1.5</xilinx:displayName>
-      <xilinx:coreRevision>25</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2025-05-09T18:08:35Z</xilinx:coreCreationDateTime>
+      <xilinx:coreRevision>27</xilinx:coreRevision>
+      <xilinx:coreCreationDateTime>2025-05-09T20:55:13Z</xilinx:coreCreationDateTime>
       <xilinx:tags>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@6b692106_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@2e799089_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
@@ -1880,13 +1880,44 @@
         <xilinx:tag xilinx:name="ui.data.coregen.dd@5bfca01f_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@1e19c90b_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
         <xilinx:tag xilinx:name="ui.data.coregen.dd@679987bb_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@1014904e_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@7f3f6acc_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@6c65fe4b_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@4f3fe440_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@7acf2c51_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@25069178_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@44bbce1f_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@46c8e6bd_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@2019b96d_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@31a3064c_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@6220680d_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@4215c7b_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@70a5250b_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@ed8fb41_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@9b8aa12_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@97d5364_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@58187809_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@60cfedc3_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@4b281f65_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@3b603321_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@3943dfe7_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@7f9af124_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@7eb47f6e_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@10c69b46_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@4a585c99_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@541f2f96_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@1b5919b9_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@3ce62b5d_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@23cce152_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@3b040190_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
+        <xilinx:tag xilinx:name="ui.data.coregen.dd@cca93e8_ARCHIVE_LOCATION">u:/anaglyph-hw/vivado_combination_ip/axis_combination_1.0</xilinx:tag>
       </xilinx:tags>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2020.1</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="55d1bc7a"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="4c78bf54"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="813e4231"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="03d22ade"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="d44a0fa9"/>
       <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="e0fb7a6d"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="f79224fd"/>

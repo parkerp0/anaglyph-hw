@@ -149,7 +149,8 @@ invClock <= not M_AXIS_ACLK;
 	M_AXIS_TLAST <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_M_AXIS_TDATA_WIDTH);
 	M_AXIS_TUSER <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_M_AXIS_TDATA_WIDTH+1 downto C_M_AXIS_TDATA_WIDTH+1);
 	M_AXIS_TVALID <= not fifo_empty;--so long as there is data in the fifo, output data is valid
-	fifo_full <= s_fifo_full;
+	fifo_full <= s_fifo_full and not read_inc;
+	--allow for buffer filling on full if input is coming in
 
 
 
