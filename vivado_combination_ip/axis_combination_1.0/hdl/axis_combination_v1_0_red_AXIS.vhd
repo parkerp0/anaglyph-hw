@@ -97,7 +97,7 @@ begin
                 for i in 0 to C_S_AXIS_FIFO_DEPTH-1 loop
                     fifo(i) <= (others => '0');
                 end loop;
-			elsif S_AXIS_TVALID = '1' and fifo_full = '0' then
+			elsif write_inc = '1' then
 				fifo(to_integer(UNSIGNED(write_pointer))) <= S_AXIS_TUSER(0) & S_AXIS_TLAST & S_AXIS_TDATA;
 			end if;
 		else
@@ -105,7 +105,7 @@ begin
 		end if;
 	end process;
 
-	write_inc <= S_AXIS_TVALID and not fifo_full;
+	write_inc <= S_AXIS_TVALID and (not fifo_full or read_inc);
 
 	pointers:process(S_AXIS_ACLK)
 	begin
@@ -158,7 +158,7 @@ begin
 	SOF <= fifo(TO_INTEGER(unsigned(read_pointer)))(C_S_AXIS_TDATA_WIDTH+1);
 	read_inc <= pull_fifo and not fifo_empty;
 
-	S_AXIS_TREADY <= not fifo_full;--so long as fifo is not full accept input
+	S_AXIS_TREADY <= write_inc;--so long as fifo is not full accept input
 
 	full	<= fifo_full;
 	empty	<= fifo_empty;

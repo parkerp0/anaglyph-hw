@@ -95,7 +95,8 @@ begin
 		end if;
 	end process;
 
-	write_inc <= valid and not s_fifo_full;
+	write_inc <= valid and (not s_fifo_full or M_AXIS_TREADY);
+	--if the pixel is outgoing i.e. M_AXIS_TREADY then allow for the last buffer position to be overwritten on clock edge
 
 	pointers:process(M_AXIS_ACLK)
 	begin
