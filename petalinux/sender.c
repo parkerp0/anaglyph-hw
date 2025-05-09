@@ -8,7 +8,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#define SERVER_IP "192.168.1.10" // Receiver board IP
+#define SERVER_IP "192.168.0.10" // Receiver board IP
 #define SERVER_PORT 8080
 
 #define VDMA_BUF_PHYS_ADDR 0x10000000
