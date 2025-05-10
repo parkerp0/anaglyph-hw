@@ -9,8 +9,8 @@
 #include <time.h>
 #include <unistd.h>
 
-#define VDMA_BUF_BASE_ADDR 0x10500000
-#define VDMA_BUF_SIZE 1920 * 1080 * 3
+#define VDMA_BUF_BASE_ADDR 0x11000000
+#define VDMA_BUF_SIZE 1920 * 1080 
 
 #define PORT 8080
 #define BUFFER_SIZE 4096
