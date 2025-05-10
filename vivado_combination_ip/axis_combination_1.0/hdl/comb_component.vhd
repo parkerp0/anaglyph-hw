@@ -26,7 +26,7 @@ architecture rtl of comb_component is
     signal red_channel      : std_logic_vector(c_width-1 downto 0);
     signal blue_channel     : std_logic_vector(c_width-1 downto 0);
     signal green_channel    : std_logic_vector(c_width-1 downto 0);
-    signal green_int        : std_logic_vector(c_width downto 0);
+    signal green_int        : std_logic_vector(c_width-1 downto 0);
     --green width is + 1 component to allow for the bitshift to happen
 
 
@@ -52,7 +52,8 @@ architecture rtl of comb_component is
 
     --green_int <=('0' & blue_in(c_width-1 downto 0)) + ('0' & red_in(c_width-1 downto 0))
     --current theory to use only blue channel for intermediate
-    green_int <= blue_in(c_width-1 downto 0) & '0';
+    --green_int <= blue_in(c_width-1 downto 0) & '0';
+    green_int <= blue_in(c_width-1 downto 0);
 
     greenDecider: process(blue_in,red_in,green_int,blue_enable,red_enable)
     begin
