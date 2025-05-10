@@ -8,13 +8,13 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#define SERVER_IP "192.168.0.10" // Receiver board IP
+#define SERVER_IP "192.168.0.10"
 #define SERVER_PORT 8080
 
 #define VDMA_BUF_PHYS_ADDR 0x10000000
 #define FRAME_WIDTH 1920
 #define FRAME_HEIGHT 1080
-#define BYTES_PER_PIXEL 3
+#define BYTES_PER_PIXEL 1
 #define FRAME_SIZE (FRAME_WIDTH * FRAME_HEIGHT * BYTES_PER_PIXEL)
 #define CHUNK_SIZE 4096
 
@@ -31,7 +31,7 @@ int main() {
     return 1;
   }
 
-  // Map VDMA frame buffer to user space
+  // Map VDMA buffer
   vdma_buf =
       mmap(NULL, FRAME_SIZE, PROT_READ, MAP_SHARED, mem_fd, VDMA_BUF_PHYS_ADDR);
   if (vdma_buf == MAP_FAILED) {
@@ -39,7 +39,7 @@ int main() {
     return 1;
   }
 
-  // Set up TCP socket
+  // Set up socket
   sockfd = socket(AF_INET, SOCK_STREAM, 0);
   if (sockfd < 0) {
     perror("Socket creation failed");
@@ -50,7 +50,6 @@ int main() {
   server_addr.sin_port = htons(SERVER_PORT);
   inet_pton(AF_INET, SERVER_IP, &server_addr.sin_addr);
 
-  // Connect to receiver
   if (connect(sockfd, (struct sockaddr *)&server_addr, sizeof(server_addr)) <
       0) {
     perror("Connection failed");
@@ -59,11 +58,18 @@ int main() {
 
   printf("Connected to receiver at %s:%d\n", SERVER_IP, SERVER_PORT);
 
-  // Continuously send the VDMA buffer
+  // Send frames
   while (1) {
+    uint32_t magic = htonl(0xABCD1234);
+    uint32_t frame_size = htonl(FRAME_SIZE);
+
+    // Send header
+    send(sockfd, &magic, sizeof(magic), 0);
+    send(sockfd, &frame_size, sizeof(frame_size), 0);
+
+    // Send frame data
     buf_ptr = (char *)vdma_buf;
     size_t remaining = FRAME_SIZE;
-
     while (remaining > 0) {
       size_t chunk = remaining > CHUNK_SIZE ? CHUNK_SIZE : remaining;
       ssize_t sent = send(sockfd, buf_ptr, chunk, 0);

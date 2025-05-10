@@ -9,20 +9,27 @@
 #include <time.h>
 #include <unistd.h>
 
-#define VDMA_BUF_BASE_ADDR 0x10500000
-#define VDMA_BUF_SIZE 1920 * 1080 * 3
-
+#define VDMA_BUF_BASE_ADDR 0x11000000
+#define VDMA_BUF_SIZE (1920 * 1080)
 #define PORT 8080
-#define BUFFER_SIZE 4096
+
+int recv_all(int sock, void *buf, size_t len) {
+  size_t total = 0;
+  while (total < len) {
+    ssize_t n = recv(sock, (char *)buf + total, len - total, 0);
+    if (n <= 0)
+      return -1;
+    total += n;
+  }
+  return 0;
+}
 
 int main() {
   int sockfd, client_fd, mem_fd;
   struct sockaddr_in address;
   int addrlen = sizeof(address);
-  char recv_buffer[BUFFER_SIZE];
-  char file_buffer[VDMA_BUF_SIZE];
 
-  // Map VDMA framebuffer memory
+  // Map VDMA memory
   mem_fd = open("/dev/mem", O_RDWR | O_SYNC);
   if (mem_fd < 0) {
     perror("open /dev/mem failed");
@@ -36,7 +43,7 @@ int main() {
     return 1;
   }
 
-  // Create TCP socket
+  // TCP setup
   sockfd = socket(AF_INET, SOCK_STREAM, 0);
   address.sin_family = AF_INET;
   address.sin_addr.s_addr = INADDR_ANY;
@@ -50,36 +57,52 @@ int main() {
       accept(sockfd, (struct sockaddr *)&address, (socklen_t *)&addrlen);
   printf("Client connected.\n");
 
+  char file_buffer[VDMA_BUF_SIZE];
+  int fill_file_buffer = 1;
+
   char filename[64];
   time_t now = time(NULL);
   snprintf(filename, sizeof(filename), "test_frame_%ld.raw", now);
-
-  printf("creating file: %s\n", filename);
   FILE *test_fd = fopen(filename, "wb");
 
-  int fill_file_buffer = 1;
+  while (1) {
+    uint32_t magic, frame_size;
 
-  // Continuously receive and write to VDMA buffer
-  size_t offset = 0;
-  ssize_t bytes;
-  while ((bytes = recv(client_fd, recv_buffer, BUFFER_SIZE, 0)) > 0) {
-    if (offset + bytes > VDMA_BUF_SIZE) {
-      offset = 0; // reset to beginning (ring buffer logic can be added)
+    if (recv_all(client_fd, &magic, sizeof(magic)) < 0) {
+      break;
+    }
+
+    magic = ntohl(magic);
+    if (magic != 0xABCD1234) {
+      fprintf(stderr, "Invalid frame header. Sync lost.\n");
+      break;
+    }
+
+    if (recv_all(client_fd, &frame_size, sizeof(frame_size)) < 0) {
+      break;
+    }
+
+    frame_size = ntohl(frame_size);
+    if (frame_size != VDMA_BUF_SIZE) {
+      fprintf(stderr, "Unexpected frame size: %u\n", frame_size);
+      break;
+    }
+
+    if (recv_all(client_fd, vdma_buf, frame_size) < 0) {
+      break;
+    }
+
+    if (fill_file_buffer) {
+      memcpy(file_buffer, vdma_buf, frame_size);
       fill_file_buffer = 0;
     }
-    if (fill_file_buffer) {
-      memcpy((char *)file_buffer + offset, recv_buffer, bytes);
-    }
-    memcpy((char *)vdma_buf + offset, recv_buffer, bytes);
-    offset += bytes;
   }
 
-  printf("writing to file: %s\n", filename);
+  printf("Writing received frame to: %s\n", filename);
   fwrite(file_buffer, 1, VDMA_BUF_SIZE, test_fd);
-  
+  fclose(test_fd);
 
   // Cleanup
-  fclose(test_fd);
   munmap(vdma_buf, VDMA_BUF_SIZE);
   close(mem_fd);
   close(client_fd);
