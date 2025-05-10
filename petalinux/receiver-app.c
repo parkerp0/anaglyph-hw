@@ -11,6 +11,7 @@
 
 #define VDMA_BUF_BASE_ADDR 0x11000000
 #define VDMA_BUF_SIZE (1920 * 1080)
+
 #define PORT 8080
 
 int recv_all(int sock, void *buf, size_t len) {
