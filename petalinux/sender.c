@@ -82,7 +82,7 @@ int main() {
       remaining -= sent;
     }
 
-    usleep(33000); // ~30 FPS
+    usleep(5000); // ~30 FPS
   }
 
   munmap(vdma_buf, FRAME_SIZE);
