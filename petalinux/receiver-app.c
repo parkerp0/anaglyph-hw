@@ -9,7 +9,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define VDMA_BUF_BASE_ADDR 0x11000000
+#define VDMA_BUF_BASE_ADDR 0x15000000
 #define VDMA_BUF_SIZE (1920 * 1080)
 
 #define PORT 8080
@@ -58,6 +58,7 @@ int main() {
       accept(sockfd, (struct sockaddr *)&address, (socklen_t *)&addrlen);
   printf("Client connected.\n");
 
+/*
   char file_buffer[VDMA_BUF_SIZE];
   int fill_file_buffer = 1;
 
@@ -65,6 +66,7 @@ int main() {
   time_t now = time(NULL);
   snprintf(filename, sizeof(filename), "test_frame_%ld.raw", now);
   FILE *test_fd = fopen(filename, "wb");
+*/
 
   while (1) {
     uint32_t magic, frame_size;
@@ -93,15 +95,19 @@ int main() {
       break;
     }
 
+/*
     if (fill_file_buffer) {
       memcpy(file_buffer, vdma_buf, frame_size);
       fill_file_buffer = 0;
     }
+*/
   }
 
+/*
   printf("Writing received frame to: %s\n", filename);
   fwrite(file_buffer, 1, VDMA_BUF_SIZE, test_fd);
   fclose(test_fd);
+*/
 
   // Cleanup
   munmap(vdma_buf, VDMA_BUF_SIZE);
