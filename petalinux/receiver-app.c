@@ -1,5 +1,6 @@
 // vdma_receiver.c
 #include <fcntl.h>
+#include <ncurses.h>
 #include <netinet/in.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -99,9 +100,19 @@ int main() {
                         (curr_time.tv_usec - prev_time.tv_usec) / 1000.0;
 
     fps = 1000.0 / elapsed_ms;
+
+    /*
+    // standard output
     printf("\rReceived frame | Response time: %.2f ms | FPS: %.2f     ",
            elapsed_ms, fps);
     fflush(stdout);
+    */
+
+    // ncurses output
+    mvprintw(0, 0, "Received frame %d", frame_count++);
+    mvprintw(1, 0, "Response time: %.2f ms", elapsed_ms);
+    mvprintw(2, 0, "FPS: %.2f", fps);
+    refresh();
 
     prev_time = curr_time;
   }
