@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
+#include <sys/time.h> // Add to top for gettimeofday()
 #include <time.h>
 #include <unistd.h>
 
@@ -58,18 +59,16 @@ int main() {
       accept(sockfd, (struct sockaddr *)&address, (socklen_t *)&addrlen);
   printf("Client connected.\n");
 
-/*
-  char file_buffer[VDMA_BUF_SIZE];
-  int fill_file_buffer = 1;
-
-  char filename[64];
-  time_t now = time(NULL);
-  snprintf(filename, sizeof(filename), "test_frame_%ld.raw", now);
-  FILE *test_fd = fopen(filename, "wb");
-*/
+  // fps and respone tracking variables
+  struct timeval prev_time, curr_time;
+  int frame_count = 0;
+  double fps = 0.0;
+  gettimeofday(&prev_time, NULL); // initialize time
 
   while (1) {
     uint32_t magic, frame_size;
+
+    gettimeofday(&curr_time, NULL); // capture current time before frame
 
     if (recv_all(client_fd, &magic, sizeof(magic)) < 0) {
       break;
@@ -95,19 +94,17 @@ int main() {
       break;
     }
 
-/*
-    if (fill_file_buffer) {
-      memcpy(file_buffer, vdma_buf, frame_size);
-      fill_file_buffer = 0;
-    }
-*/
-  }
+    // calculate time difference
+    double elapsed_ms = (curr_time.tv_sec - prev_time.tv_sec) * 1000.0 +
+                        (curr_time.tv_usec - prev_time.tv_usec) / 1000.0;
 
-/*
-  printf("Writing received frame to: %s\n", filename);
-  fwrite(file_buffer, 1, VDMA_BUF_SIZE, test_fd);
-  fclose(test_fd);
-*/
+    fps = 1000.0 / elapsed_ms;
+    printf("\rReceived frame | Response time: %.2f ms | FPS: %.2f     ",
+           elapsed_ms, fps);
+    fflush(stdout);
+
+    prev_time = curr_time;
+  }
 
   // Cleanup
   munmap(vdma_buf, VDMA_BUF_SIZE);
