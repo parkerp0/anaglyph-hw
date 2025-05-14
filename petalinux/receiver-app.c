@@ -2,6 +2,7 @@
 #include <fcntl.h>
 #include <ncurses.h>
 #include <netinet/in.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +17,8 @@
 
 #define PORT 8080
 
+volatile sig_atomic_t sigint_received = 0;
+
 int recv_all(int sock, void *buf, size_t len) {
   size_t total = 0;
   while (total < len) {
@@ -27,10 +30,19 @@ int recv_all(int sock, void *buf, size_t len) {
   return 0;
 }
 
-int main() {
+void handler(int sig) { sigint_received = 1; }
+
+int main(int argc, char *argv[]) {
   int sockfd, client_fd, mem_fd;
   struct sockaddr_in address;
   int addrlen = sizeof(address);
+  int enable_ncurses = 0;
+
+  signal(SIGINT, handler);
+
+  if (argc >= 2 && !strcmp(argv[1], "ncurses")) {
+    enable_ncurses = 1;
+  }
 
   // Map VDMA memory
   mem_fd = open("/dev/mem", O_RDWR | O_SYNC);
@@ -66,7 +78,7 @@ int main() {
   double fps = 0.0;
   gettimeofday(&prev_time, NULL); // initialize time
 
-  while (1) {
+  while (!sigint_received) {
     uint32_t magic, frame_size;
 
     gettimeofday(&curr_time, NULL); // capture current time before frame
@@ -101,18 +113,17 @@ int main() {
 
     fps = 1000.0 / elapsed_ms;
 
-    /*
-    // standard output
-    printf("\rReceived frame | Response time: %.2f ms | FPS: %.2f     ",
-           elapsed_ms, fps);
-    fflush(stdout);
-    */
-
-    // ncurses output
-    mvprintw(0, 0, "Received frame %d", frame_count++);
-    mvprintw(1, 0, "Response time: %.2f ms", elapsed_ms);
-    mvprintw(2, 0, "FPS: %.2f", fps);
-    refresh();
+    if (enable_ncurses) {
+      // ncurses output
+      mvprintw(0, 0, "Received frame %d", frame_count++);
+      mvprintw(1, 0, "Response time: %.2f ms", elapsed_ms);
+      mvprintw(2, 0, "FPS: %.2f", fps);
+      refresh();
+    } else {
+      printf("\rReceived frame %d | Response time: %.2f ms | FPS: %.2f     ",
+             frame_count++, elapsed_ms, fps);
+      fflush(stdout);
+    }
 
     prev_time = curr_time;
   }
