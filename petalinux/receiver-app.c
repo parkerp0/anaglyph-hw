@@ -1,6 +1,5 @@
-// vdma_receiver.c
+// vdma_receiver.c (benchmark 30 frames, print one summary)
 #include <fcntl.h>
-#include <ncurses.h>
 #include <netinet/in.h>
 #include <signal.h>
 #include <stdio.h>
@@ -8,14 +7,14 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
-#include <sys/time.h> // Add to top for gettimeofday()
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
 #define VDMA_BUF_BASE_ADDR 0x15000000
 #define VDMA_BUF_SIZE (1920 * 1080)
-
 #define PORT 8080
+#define MAX_BENCHMARK_FRAMES 30
 
 volatile sig_atomic_t sigint_received = 0;
 
@@ -32,22 +31,12 @@ int recv_all(int sock, void *buf, size_t len) {
 
 void handler(int sig) { sigint_received = 1; }
 
-int main(int argc, char *argv[]) {
+int main() {
   int sockfd, client_fd, mem_fd;
   struct sockaddr_in address;
   int addrlen = sizeof(address);
-  int enable_ncurses = 0;
 
   signal(SIGINT, handler);
-
-  if (argc >= 2 && !strcmp(argv[1], "ncurses")) {
-    enable_ncurses = 1;
-    initscr();   // Required to initialize ncurses
-    cbreak();    // Optional: disable line buffering
-    noecho();    // Optional: don't echo typed keys
-    curs_set(0); // Optional: hide the cursor
-    clear();     // Clear screen once
-  }
 
   // Map VDMA memory
   mem_fd = open("/dev/mem", O_RDWR | O_SYNC);
@@ -77,65 +66,57 @@ int main(int argc, char *argv[]) {
       accept(sockfd, (struct sockaddr *)&address, (socklen_t *)&addrlen);
   printf("Client connected.\n");
 
-  // fps and respone tracking variables
   struct timeval prev_time, curr_time;
-  int frame_count = 0;
-  double fps = 0.0;
-  gettimeofday(&prev_time, NULL); // initialize time
+  gettimeofday(&prev_time, NULL);
 
+  int frame_count = 0;
+  double total_response_time = 0.0;
+
+  printf("Benchmarking %d frames...\n", MAX_BENCHMARK_FRAMES);
   while (!sigint_received) {
     uint32_t magic, frame_size;
 
-    gettimeofday(&curr_time, NULL); // capture current time before frame
+    gettimeofday(&curr_time, NULL);
 
-    if (recv_all(client_fd, &magic, sizeof(magic)) < 0) {
+    if (recv_all(client_fd, &magic, sizeof(magic)) < 0)
       break;
-    }
-
     magic = ntohl(magic);
     if (magic != 0xABCD1234) {
       fprintf(stderr, "Invalid frame header. Sync lost.\n");
       break;
     }
 
-    if (recv_all(client_fd, &frame_size, sizeof(frame_size)) < 0) {
+    if (recv_all(client_fd, &frame_size, sizeof(frame_size)) < 0)
       break;
-    }
-
     frame_size = ntohl(frame_size);
     if (frame_size != VDMA_BUF_SIZE) {
       fprintf(stderr, "Unexpected frame size: %u\n", frame_size);
       break;
     }
 
-    if (recv_all(client_fd, vdma_buf, frame_size) < 0) {
+    if (recv_all(client_fd, vdma_buf, frame_size) < 0)
       break;
+
+    if (frame_count < MAX_BENCHMARK_FRAMES) {
+      double elapsed_ms = (curr_time.tv_sec - prev_time.tv_sec) * 1000.0 +
+                          (curr_time.tv_usec - prev_time.tv_usec) / 1000.0;
+
+      total_response_time += elapsed_ms;
     }
 
-    // calculate time difference
-    double elapsed_ms = (curr_time.tv_sec - prev_time.tv_sec) * 1000.0 +
-                        (curr_time.tv_usec - prev_time.tv_usec) / 1000.0;
+    frame_count++;
+    prev_time = curr_time;
 
-    fps = 1000.0 / elapsed_ms;
-
-    if (enable_ncurses) {
-      // ncurses output
-      mvprintw(0, 0, "Received frame %d", frame_count++);
-      mvprintw(1, 0, "Response time: %.2f ms", elapsed_ms);
-      mvprintw(2, 0, "FPS: %.2f", fps);
-      refresh();
-    } else {
-      printf("\rReceived frame %d | Response time: %.2f ms | FPS: %.2f     ",
-             frame_count++, elapsed_ms, fps);
+    if (frame_count == MAX_BENCHMARK_FRAMES) {
+      double avg_response_ms = total_response_time / MAX_BENCHMARK_FRAMES;
+      double avg_fps = 1000.0 / avg_response_ms;
+      printf("Average response time: %.2f ms | Average FPS: %.2f\n",
+             avg_response_ms, avg_fps);
       fflush(stdout);
     }
-
-    prev_time = curr_time;
   }
 
-  if (enable_ncurses) {
-    endwin();
-  }
+  printf("Shutting down...\n");
 
   // Cleanup
   munmap(vdma_buf, VDMA_BUF_SIZE);
