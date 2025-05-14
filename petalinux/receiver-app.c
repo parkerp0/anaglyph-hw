@@ -42,6 +42,11 @@ int main(int argc, char *argv[]) {
 
   if (argc >= 2 && !strcmp(argv[1], "ncurses")) {
     enable_ncurses = 1;
+    initscr();   // Required to initialize ncurses
+    cbreak();    // Optional: disable line buffering
+    noecho();    // Optional: don't echo typed keys
+    curs_set(0); // Optional: hide the cursor
+    clear();     // Clear screen once
   }
 
   // Map VDMA memory
@@ -126,6 +131,10 @@ int main(int argc, char *argv[]) {
     }
 
     prev_time = curr_time;
+  }
+
+  if (enable_ncurses) {
+    endwin();
   }
 
   // Cleanup
